@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 
+import municipios from "@/lib/tienda/municipios.json";
+
 const clave = "muffment.tienda.datos-envio.v1";
 const campos = [
   { id: "nombre", label: "Nombre completo", autoComplete: "name" },
@@ -12,18 +14,28 @@ const campos = [
   { id: "ciudad", label: "Ciudad o municipio", autoComplete: "address-level2" },
   { id: "direccion", label: "Dirección", autoComplete: "street-address" },
   { id: "barrio", label: "Barrio", autoComplete: "address-level3" },
+  { id: "codigoPostal", label: "Código postal", autoComplete: "postal-code", inputMode: "numeric" },
   { id: "indicaciones", label: "Indicaciones (opcional)" },
 ] as const;
 
 type Campo = (typeof campos)[number]["id"];
-type Datos = Partial<Record<Campo, string>>;
+export type Datos = Partial<Record<Campo, string>>;
 
-function leerDatos(): Datos {
+export function leerDatos(): Datos {
   try {
     const valor = JSON.parse(sessionStorage.getItem(clave) ?? "{}");
-    return Object.fromEntries(campos.flatMap(({ id }) =>
+    const datos: Datos = Object.fromEntries(campos.flatMap(({ id }) =>
       typeof valor?.[id] === "string" ? [[id, valor[id]]] : [],
     ));
+    const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{Diacritic}|[^\p{L}\p{N} ]/gu, "").toLowerCase();
+    const departamento = municipios.departamentos.find(({ codigo, nombre }) =>
+      codigo === datos.departamento || normalizar(nombre) === normalizar(datos.departamento ?? ""),
+    );
+    datos.departamento = departamento?.codigo;
+    datos.ciudad = departamento?.municipios.find(([codigo, nombre]) =>
+      codigo === datos.ciudad || normalizar(nombre) === normalizar(datos.ciudad ?? ""),
+    )?.[0];
+    return datos;
   } catch {
     return {};
   }
@@ -43,17 +55,14 @@ function validar(datos: Datos): Datos {
   if (datos.correo?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) {
     errores.correo = "Ingresa un correo válido.";
   }
+  if (datos.codigoPostal?.trim() && !/^\d{6}$/.test(datos.codigoPostal.trim())) {
+    errores.codigoPostal = "Ingresa un código postal de 6 dígitos.";
+  }
   return errores;
 }
 
-// Punto de integración de la cotización de envío del encargo 03.
-function cotizarEnvio(_datos: Datos) {
-  void _datos;
-  return null;
-}
-
-export function DatosEnvio() {
-  const [datos, setDatos] = useState(leerDatos);
+export function DatosEnvio({ datos, onChange }: { datos: Datos; onChange: (datos: Datos) => void }) {
+  const departamento = municipios.departamentos.find(({ codigo }) => codigo === datos.departamento);
   const [validado, setValidado] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState(false);
@@ -61,7 +70,8 @@ export function DatosEnvio() {
 
   function actualizar(id: Campo, valor: string) {
     const siguientes = { ...datos, [id]: valor };
-    setDatos(siguientes);
+    if (id === "departamento") siguientes.ciudad = "";
+    onChange(siguientes);
     setConfirmado(false);
     try {
       sessionStorage.setItem(clave, JSON.stringify(siguientes));
@@ -80,7 +90,6 @@ export function DatosEnvio() {
       document.getElementById(`envio-${primero.id}`)?.focus();
       return;
     }
-    cotizarEnvio(datos);
     setConfirmado(true);
   }
 
@@ -104,7 +113,16 @@ export function DatosEnvio() {
               <label htmlFor={inputId} className="text-sm font-semibold">{label}</label>
               {id === "indicaciones"
                 ? <textarea {...props} rows={2} onChange={(event) => actualizar(id, event.target.value)} />
-                : <input {...props} required
+                : id === "departamento" || id === "ciudad"
+                  ? <select {...props} required disabled={id === "ciudad" && !departamento}
+                      autoComplete={campo.autoComplete}
+                      onChange={(event) => actualizar(id, event.target.value)}>
+                      <option value="">{id === "departamento" ? "Selecciona un departamento" : "Selecciona un municipio"}</option>
+                      {id === "departamento"
+                        ? municipios.departamentos.map(({ codigo, nombre }) => <option key={codigo} value={codigo}>{nombre}</option>)
+                        : departamento?.municipios.map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
+                    </select>
+                  : <input {...props} required
                     type={"type" in campo ? campo.type : "text"}
                     inputMode={"inputMode" in campo ? campo.inputMode : undefined}
                     autoComplete={"autoComplete" in campo ? campo.autoComplete : undefined}

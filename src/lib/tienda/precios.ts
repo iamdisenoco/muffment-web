@@ -86,14 +86,14 @@ export function cotizarCarrito(carrito: unknown) {
   if (!Array.isArray(carrito)) throw new TypeError("El carrito debe ser una lista de avisos.");
 
   const lineas = carrito.map((entrada: unknown) => {
-    const producto = registro(entrada) &&
-      (typeof entrada.id === "string" || typeof entrada.id === "number")
-      ? productos.get(String(entrada.id)) : undefined;
+    const id = registro(entrada) && (typeof entrada.id === "string" || typeof entrada.id === "number")
+      ? String(entrada.id) : undefined;
+    const producto = id === undefined ? undefined : productos.get(id);
     const nombreColor = registro(entrada) ? color(entrada.color) : undefined;
 
     if (!producto || !nombreColor || !registro(entrada)) {
       return {
-        nombre: producto?.nombre ?? "Aviso desconocido", color: nombreColor,
+        id, nombre: producto?.nombre ?? "Aviso desconocido", color: nombreColor,
         informacion: [], valor: null, subtotal: null,
         error: "Este aviso o color ya no está disponible.",
       };
@@ -107,7 +107,7 @@ export function cotizarCarrito(carrito: unknown) {
       : !Number.isSafeInteger(subtotal) ? "La cantidad de información es demasiado alta." : undefined;
 
     return {
-      nombre: producto.nombre, color: producto.acabadoFijo ?? nombreColor,
+      id, nombre: producto.nombre, color: producto.acabadoFijo ?? nombreColor,
       informacion, valor: producto.valor, subtotal: error ? null : subtotal, error,
     };
   });

@@ -23,8 +23,9 @@ export function SiteHeader() {
           <Link href="/mundo" prefetch={false} className="rounded-full px-2 py-2 hover:bg-cream/15 md:px-5">
             Productos
           </Link>
-          <Link href="/preguntas-frecuentes" className="rounded-full px-2 py-2 leading-tight hover:bg-cream/15 md:px-5">
-            Preguntas frecuentes
+          <Link href="/preguntas-frecuentes" className="rounded-full px-2 py-2 whitespace-nowrap leading-tight hover:bg-cream/15 md:px-5">
+            <span className="min-[480px]:hidden">Preguntas</span>
+            <span className="hidden min-[480px]:inline">Preguntas frecuentes</span>
           </Link>
           <CartLink />
         </nav>

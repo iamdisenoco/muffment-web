@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { guardarCarritoShowroom, useCarritoShowroom } from "@/lib/tienda/carrito-showroom";
+import type { RespuestaEnvio } from "@/lib/tienda/envia";
 import type { Cotizacion } from "@/lib/tienda/precios";
 import { formatCOP } from "@/lib/utils";
-import { DatosEnvio } from "./DatosEnvio";
+import { DatosEnvio, leerDatos, type Datos } from "./DatosEnvio";
 
 function mostrarPrecio(valor: number) {
   return formatCOP(valor).replace(/\s/g, "");
@@ -17,6 +18,19 @@ type Respuesta = { carrito: unknown[]; cotizacion?: Cotizacion; error?: string }
 export function Carrito() {
   const carrito = useCarritoShowroom();
   const [respuesta, setRespuesta] = useState<Respuesta>();
+  const [datos, setDatos] = useState<Datos>(leerDatos);
+  const [envio, setEnvio] = useState<{ solicitud: string; respuesta: RespuestaEnvio }>();
+  const [seleccion, setSeleccion] = useState<{ respuesta: RespuestaEnvio; id: string }>();
+  const vigente = respuesta?.carrito === carrito ? respuesta : undefined;
+  const cotizacion = vigente?.cotizacion;
+  const { departamento, ciudad, direccion, barrio, codigoPostal } = datos;
+  const solicitud = cotizacion?.total != null && departamento && ciudad && direccion?.trim() &&
+    barrio?.trim() && /^\d{6}$/.test(codigoPostal?.trim() ?? "")
+    ? JSON.stringify({ carrito, destino: { departamento, ciudad, direccion: direccion.trim(), barrio: barrio.trim(), codigoPostal: codigoPostal?.trim() } })
+    : "";
+  const envioVigente = envio?.solicitud === solicitud ? envio.respuesta : undefined;
+  const opciones = envioVigente && "opciones" in envioVigente ? envioVigente.opciones : undefined;
+  const elegida = opciones?.find(({ id }) => seleccion?.respuesta === envioVigente && seleccion?.id === id) ?? opciones?.[0];
   const [errorGuardar, setErrorGuardar] = useState("");
 
   useEffect(() => {
@@ -49,6 +63,34 @@ export function Carrito() {
     return () => controlador.abort();
   }, [carrito]);
 
+  useEffect(() => {
+    if (!solicitud) return;
+    const controlador = new AbortController();
+
+    async function solicitar() {
+      try {
+        const respuesta = await fetch("/api/envio/cotizar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: solicitud,
+          signal: controlador.signal,
+        });
+        const resultado: RespuestaEnvio = await respuesta.json();
+        if (!controlador.signal.aborted) setEnvio({ solicitud, respuesta: resultado });
+      } catch {
+        if (!controlador.signal.aborted) {
+          setEnvio({ solicitud, respuesta: { error: "No pudimos cotizar el envío" } });
+        }
+      }
+    }
+
+    const espera = setTimeout(solicitar, 500);
+    return () => {
+      clearTimeout(espera);
+      controlador.abort();
+    };
+  }, [solicitud]);
+
   if (carrito === null) return <p role="status">Cargando carrito…</p>;
 
   if (!carrito.length) {
@@ -63,8 +105,6 @@ export function Carrito() {
   }
 
   const avisos = carrito;
-  const vigente = respuesta?.carrito === carrito ? respuesta : undefined;
-  const cotizacion = vigente?.cotizacion;
 
   function quitar(indice: number) {
     try {
@@ -108,11 +148,12 @@ export function Carrito() {
           ))}
         </ul>
       </section>
+      <DatosEnvio datos={datos} onChange={setDatos} />
       <aside aria-label="Resumen del carrito" className="rounded-3xl bg-cobalt p-6 text-cream lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-3xl" style={{ fontFamily: "var(--font-bagel)" }}>Total</h2>
           <output className="text-3xl tabular-nums" style={{ fontFamily: "var(--font-bagel)" }}>
-            {cotizacion?.total != null ? mostrarPrecio(cotizacion.total) : "—"}
+            {cotizacion?.total != null ? mostrarPrecio(cotizacion.total + (elegida?.precio ?? 0)) : "—"}
           </output>
         </div>
         {cotizacion?.error?.includes("WhatsApp") && (
@@ -120,14 +161,43 @@ export function Carrito() {
         )}
         <section className="my-5 border-y border-cream/30 py-5" aria-labelledby="envio-titulo">
           <h3 id="envio-titulo" className="text-xl" style={{ fontFamily: "var(--font-bagel)" }}>Envío</h3>
-          <p className="mt-1 text-sm">Calculamos el envío cuando completes tu dirección</p>
+          {elegida && cotizacion?.total != null && (
+            <dl className="my-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm tabular-nums">
+              <dt>Avisos</dt><dd>{mostrarPrecio(cotizacion.total)}</dd>
+              <dt>Envío</dt><dd>{mostrarPrecio(elegida.precio)}</dd>
+            </dl>
+          )}
+          {!solicitud && <p className="mt-1 text-sm">Completa el destino y el código postal para cotizar el envío.</p>}
+          {solicitud && !envioVigente && <p role="status" className="mt-1 text-sm">Cotizando el envío…</p>}
+          {envioVigente && "error" in envioVigente && (
+            <div role={envioVigente.sinOpciones ? "status" : "alert"} className="mt-2 text-sm">
+              <p>{envioVigente.error}</p>
+              <WhatsAppButton className="mt-3 bg-cream text-cobalt hover:bg-white">Escríbenos por WhatsApp</WhatsAppButton>
+            </div>
+          )}
+          {opciones && envioVigente && (
+            <fieldset className="mt-4 space-y-2" aria-label="Opciones de envío">
+              {opciones.map((opcion) => (
+                <label key={opcion.id} className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-xl border border-cream/35 px-3 py-2.5 text-sm has-checked:bg-cream has-checked:text-cobalt">
+                  <input className="mt-1 accent-cobalt" type="radio" name="opcion-envio" value={opcion.id}
+                    checked={elegida?.id === opcion.id}
+                    onChange={() => setSeleccion({ respuesta: envioVigente, id: opcion.id })} />
+                  <span>
+                    <span className="block font-semibold">{opcion.servicio}</span>
+                    <span>{opcion.diasEstimados ?? "Plazo por confirmar"}</span>
+                    {opcion.masBarata && <span className="block text-xs font-semibold">Menor precio</span>}
+                  </span>
+                  <span className="font-bold tabular-nums">{mostrarPrecio(opcion.precio)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
         </section>
         <button type="button" disabled aria-describedby="pago-pendiente" className="w-full cursor-not-allowed rounded-full bg-cream/20 px-4 py-3 font-semibold">
           Continuar al pago
         </button>
         <p id="pago-pendiente" className="mt-2 text-center text-sm">El pago se habilita en el siguiente paso</p>
       </aside>
-      <DatosEnvio />
     </div>
   );
 }
