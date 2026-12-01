@@ -1,0 +1,41 @@
+@font-face {
+  font-family: "Satoshi Pago";
+  src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi Pago";
+  src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi Pago";
+  src: url("/fonts/Satoshi-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.pagina {
+  background: #fafaf9;
+  color: #222221;
+  font-family: "Satoshi Pago", system-ui, sans-serif;
+}
+
+.pagina ::selection {
+  background: #dededb;
+  color: #222221;
+}
+
+.pagina :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #525252;
+  outline-offset: 3px;
+}
+
+.pagina :is(input:not([type="radio"]), select, textarea):focus {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}

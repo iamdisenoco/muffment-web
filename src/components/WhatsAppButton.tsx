@@ -7,7 +7,7 @@ type Props = {
   message?: string;
   children?: React.ReactNode;
   className?: string;
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "ghost" | "neutro";
   size?: "sm" | "md" | "lg";
 };
 
@@ -32,6 +32,7 @@ export function WhatsAppButton({
     // Sobre fondos claros (white, cream)
     ghost:
       "border border-cobalt/25 bg-cobalt/8 text-cobalt backdrop-blur-md hover:bg-cobalt/15 hover:border-cobalt/40",
+    neutro: "rounded-md border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100",
   } as const;
   return (
     <a
