@@ -1,0 +1,64 @@
+ENCARGO 02 · Carrito y datos del cliente (desde el showroom)
+Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último de la rama, después del encargo 01)
+Entrega: bundle en /tmp/encargo-02-carrito-datos.bundle (origin/claude/mundo-tienda..HEAD)
+         e informe en /tmp/encargo-02-informe.md
+
+CONTEXTO
+El showroom (/mundo, archivo public/mundo/index.html, NO se edita aquí) guarda su carrito en
+el navegador, en localStorage con la clave «muffment.showroom.carrito.v1». Es un arreglo JSON
+de entradas { id, color, informacion: [ { formato, cantidad, paqueteLetras?, colorLetras?,
+colorRelieve?, colorVinilo? } ] }. Los precios y reglas están en
+showroom-fuente/productos.json (campo valor de cada producto, informacion.tamano,
+informacion.formatos, informacion.precioImpresion) y en showroom-fuente/index.src.html:
+tarifaInformacion, precioPaqueteLetras, paqueteLetrasVigente, tarifaDeFormato,
+cantidadPorFormato, opcionesCarrito, dibujarCarrito (busca esos nombres). Como /mundo y
+/carrito están en el mismo dominio, /carrito puede leer ese mismo localStorage.
+Next.js 16: lee node_modules/next/dist/docs/ antes de escribir (rutas, route handlers).
+
+OBJETIVO
+1. src/lib/tienda/precios.ts (solo servidor y compartible): reproduce EXACTAMENTE el cálculo
+   del showroom: valor del aviso + valor de cada forma de información (tarifa según tamaño y
+   formato; letras = paquete; impresa = precioImpresion), con las mismas validaciones de
+   opcionesCarrito (formato permitido para ese producto, cantidad válida, paquete de letras
+   vigente). Lee productos.json desde showroom-fuente/ (importación estática). Las
+   constantes que solo están en index.src.html cópialas con un comentario de origen (línea)
+   y escribe un test (node:test o el que ya haya) que compruebe 6 casos contra lo que muestra
+   el showroom: Plegable Grande solo; Plegable Grande + adhesivo ×2; Menú Display + letras
+   magnéticas negras ×1; Hablador CLEAR + impresa ×2 ($14.900 c/u); Aviso de Pared Cuad +
+   alto relieve ×1; y un producto sin valor (5434) que debe quedar «por cotizar».
+2. POST /api/pago/cotizar (route handler): recibe el carrito crudo, lo valida con precios.ts
+   y devuelve líneas, subtotales y total EN EL SERVIDOR. Nunca confía en precios que vengan
+   del navegador. Productos sin valor → error claro «por cotizar, escríbenos por WhatsApp».
+3. Página /carrito NUEVA del sitio nuevo (reemplaza la vieja: el archivo src/app/carrito/
+   page.tsx actual es del sitio viejo; muévelo a src/app/(viejo)/carrito-viejo/ o bórralo
+   del enrutado SOLO si ya no lo usa nadie del sitio nuevo; anota qué hiciste).
+   - Usa SiteHeader/SiteFooter del encargo 01 y el mismo lenguaje visual (cobalto/crema,
+     Bagel para títulos).
+   - Lee el carrito del localStorage, pide el cálculo a /api/pago/cotizar y muestra cada
+     aviso con nombre, color, información elegida, subtotal y total (formato $780.000).
+     Permite quitar un aviso (actualiza también el localStorage, misma clave y formato).
+   - Carrito vacío: mensaje y botón «Ver productos» → /mundo.
+   - Formulario «Datos de envío»: nombre completo, cédula o NIT, celular, correo,
+     departamento, ciudad/municipio, dirección, barrio, indicaciones (opcional). Validación
+     clara en español. Guarda lo escrito en sessionStorage para no perderlo al recargar.
+   - Bloque «Envío» con el texto «Calculamos el envío cuando completes tu dirección»
+     (la cotización real llega en el encargo 03; deja el lugar y una función stub).
+   - Botón «Continuar al pago» deshabilitado con el texto «El pago se habilita en el
+     siguiente paso» (llega en el encargo 04).
+4. Agrega «Carrito» con contador al SiteHeader (lee el mismo localStorage; se actualiza con
+   el evento storage).
+
+NO TOCAR
+public/mundo/index.html, showroom-fuente/, /api/bold/*, llaves o variables de entorno.
+
+CÓMO PROBARLO (Playwright obligatorio)
+- tsc, eslint de lo tocado, test de precios.ts y npm run build sin errores.
+- next start -p 3900. En /mundo agrega con el showroom real (mismo recorrido que un cliente:
+  tocar miniatura → ficha → «Añadir al carrito») el Plegable Grande, y con el Paso 2 un
+  adhesivo; luego ve a /carrito y comprueba que muestra el mismo total que el carrito del
+  showroom. Captura ambos totales.
+- Manipula a mano el localStorage poniendo un precio falso en una entrada (p. ej.
+  "valor": 1) y comprueba que el total no cambia.
+- Formulario: prueba vacío (errores), datos válidos, y recarga (se conservan).
+- Capturas 390×844 y 1280×800 de /carrito con 2 avisos y con carrito vacío, en
+  /tmp/encargo-02-capturas/. Sin errores de consola ni desborde horizontal.

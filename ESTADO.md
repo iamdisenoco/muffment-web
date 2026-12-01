@@ -67,3 +67,35 @@ Actualizado: 2026-12-01 · Fase: **estudio terminado, plan listo para Jon. No se
 - **Vercel no despliega:** todos los despliegues (también el último de main) fallan con «Account is blocked». Sin esto no hay vista previa para comparar el showroom ni probar pagos. Jon debe revisarlo en el panel de Vercel.
 - **Repo del showroom** (`iamdisenoco/iamdisenoco-sim-equipo`, rama `claude/showroom-vecindario`): agregarlo a esta sesión fue denegado por permisos. Bloque 1 no puede empezar sin leerlo.
 - La tarea del encargo figura como #1390, pero en `cerebro.tareas` es la **#1391** (id 859e134b-…); la #1369 es el showroom.
+
+## Tienda nueva — rama claude/mundo-tienda (1-dic, decisión de Jon)
+Todo el sitio nuevo vive en `claude/mundo-tienda` (no se mergea a main). Producción del proyecto «mis-apps» (muffment-web-brown.vercel.app) la despliega la orquestadora desde esta rama.
+Encargos para Codex en `encargos/`: 01 sitio cerrado · 02 carrito y datos · 03 envío Envía · 04 pago Bold de prueba · 05 gracias, registro y aviso.
+
+### Propuesta: caja plana por producto (POR CONFIRMAR CON JON)
+Largo × ancho × alto en cm · peso en kg. Valores estimados a partir de las medidas del showroom.
+| Producto | Caja | Peso |
+|---|---|---|
+| Plegable Grande | 100 × 75 × 8 | 18 |
+| Top Shelf | 75 × 60 × 10 | 12 |
+| Doble Lámina | 170 × 65 × 10 | 22 |
+| Menú Display | 90 × 60 × 8 | 12 |
+| Aviso Ovalado Grande | 150 × 70 × 10 | 20 |
+| Aviso ovalado | 105 × 65 × 8 | 14 |
+| Plegable Mediano | 80 × 65 × 8 | 11 |
+| Aviso Flag | 60 × 60 × 8 | 7 |
+| 5436 / 5437 / 5438 | 105 × 65 × 8 | 12 |
+| Avisos de pared hasta 45 cm (5402, 5403, 5404, 5405, 5418, 5427) | 50 × 40 × 5 | 2 |
+| Avisos de pared de 50–60 cm (5403-1, 5404-1, 5425, 5425-1, 5434) | 65 × 60 × 5 | 4 |
+| Habladores de mesa (5411, 5411-2, 5411-4, 5411-5) | 30 × 25 × 8 | 1 |
+Varios avisos en un pedido: un paquete por aviso (Envía cotiza la suma).
+
+### Propuesta: tabla de pedidos (no creada; se muestra antes)
+Supabase oyidvqfxjkaqcsskcwgu, esquema public, tabla `pedidos_web`:
+- id uuid pk, creado_en timestamptz default now(), referencia text único (la que va a Bold, p. ej. MW-20261201-ABCD)
+- estado text: pendiente_pago | pagado | rechazado | anulado | despachado
+- cliente jsonb (nombre, documento, celular, correo), envio jsonb (departamento, ciudad, dirección, barrio, indicaciones)
+- items jsonb (lo calculado en el servidor: producto, color, información, subtotal), subtotal int, valor_envio int, total int, moneda text 'COP'
+- cotizacion_envio jsonb (transportadora, servicio, días, respuesta de Envía), bold jsonb (payment_id, estado, respuesta de la consulta), pagado_en timestamptz
+- RLS activado sin políticas públicas: solo el servidor (llave de servicio) lee y escribe.
+Aviso a Jon al pasar a «pagado»: por definir con la orquestadora (correo o WhatsApp).
