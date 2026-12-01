@@ -24,6 +24,17 @@ Actualizado: 2026-12-01 · Fase: **estudio terminado, plan listo para Jon. No se
 - **Bloque 0b – Preguntas frecuentes:** las de Jon (empresa de diseño, todo diseñado desde cero, lámina plegada, corte láser, galvanizada o inoxidable, bajo pedido, unas 4 semanas, llega para armar con manual) más las que ya están en la web (pintura horneable con más de 90 colores, 3 años de garantía, formas de poner la información).
 - **Por confirmar con Jon:** (a) en el sitio 1 los colores de las letras salían solo al pasar el mouse; propongo que en «World» se vean fijos. (b) La web dice «proceso de metalizado antes de pintar» y Jon dice «galvanizada o inoxidable»: ¿se dicen las dos cosas? (c) Lo que haya en ventas.md y reglas/ del repositorio SIM no lo pude leer porque ese repositorio está bloqueado para esta sesión.
 
+### ¿Cuándo entra el showroom 3D (Mundo MUFFMENT) a la web? (1-dic, pregunta de Jon)
+
+- **Paso:** es el bloque 1, justo después de la portada (PR #3) y **antes** del carrito, Envía y Bold, porque el carrito se llena desde el showroom. Ruta propuesta: **/mundo**, y el botón «Ver productos» de la portada lleva ahí.
+- **Cómo:** para que quede idéntico al artefacto, se sirve el mismo archivo armado (`dist/showroom.html` con sus modelos `glb/` y `productos.json`) dentro de la web en /mundo, sin rehacerlo. Después se le conecta el botón «agregar al carrito» de la web. Se compara lado a lado con el artefacto en 390×844 y 1280×800.
+- **Qué falta:** leer la rama `claude/showroom-vecindario` del repo sim-equipo (hoy bloqueado para esta sesión). Alternativa: que la orquestadora copie esos archivos (ronda vigente) a una rama de este repo, p. ej. `claude/showroom-fuente`.
+- **Cuándo:** con los archivos en mano, una sesión de trabajo; queda en la vista previa de Vercel el mismo día, una vez exista el proyecto en la cuenta nueva («mis-apps»).
+
+### Vista previa mientras tanto
+- Portada y preguntas frecuentes publicadas como página privada de claude.ai: https://claude.ai/artifact/DJ3pC5diZniRmWtbSe4Pa2 (copia fiel del PR #3; comparada lado a lado en 390 y 1280).
+- Vercel nuevo: esta sesión ya ve el equipo «mis-apps», pero la creación del proyecto quedó sin aprobar (se interrumpió). Queda pendiente.
+
 ---
 
 ## Detalle técnico (para las sesiones)
