@@ -4,7 +4,12 @@ const nextConfig: NextConfig = {
   // Mundo MUFFMENT: el showroom 3D se sirve tal cual el artefacto
   // (copia de showroom-fuente/dist/showroom.html en public/mundo/index.html).
   async rewrites() {
-    return [{ source: "/mundo", destination: "/mundo/index.html" }];
+    return [
+      { source: "/mundo", destination: "/mundo/index.html" },
+      // Enlace por producto: /mundo/<código> (ej. /mundo/5437) sirve el mismo
+      // showroom; el showroom lee el código desde la dirección.
+      { source: "/mundo/:codigo", destination: "/mundo/index.html" },
+    ];
   },
   images: {
     dangerouslyAllowSVG: true,
