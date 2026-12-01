@@ -420,7 +420,7 @@
   "5434": {
     "informacion": {"tamano": "pared-pequeno", "caras": 2},
     "nombre": "Aviso redondo colgante",
-    "valor": null,
+    "valor": 260000,
     "descripcion": "Disco vertical con fijación al techo y dos tornillos inox.",
     "medidas": [["Disco", "Ø 50 cm; conjunto de 55,1 × 50 × 5 cm"]],
     "materiales": [["Estructura", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
