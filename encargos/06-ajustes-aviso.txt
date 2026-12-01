@@ -1,0 +1,46 @@
+ENCARGO 06 · Ajustes: aviso por Telegram, singular y pruebas al día
+Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último: 59684bd o posterior)
+Entrega: bundle /tmp/encargo-06-ajustes-aviso.bundle (origin/claude/mundo-tienda..HEAD)
+         e informe /tmp/encargo-06-informe.md
+Ninguna llave en código, repo ni informe.
+
+OBJETIVO
+1. Aviso del pedido (src/lib/tienda/pedido.ts, función avisarPedido):
+   - El aviso va al buzón de salida hacia el Telegram de Jon. Ese buzón exige el encabezado
+     «Authorization: Bearer <token>» y acepta un cuerpo con { texto, voz: false }.
+   - Nueva variable OPCIONAL AVISO_PEDIDO_TOKEN: si existe, agrega
+     «Authorization: Bearer ${AVISO_PEDIDO_TOKEN}»; si no existe, no mandes ese encabezado.
+   - Agrega voz: false al cuerpo. Conserva los demás campos (referencia, total, cliente,
+     items, envio, texto).
+   - Mejora el texto para leerlo en el celular, en varias líneas:
+     «🛒 Nuevo pedido MW-… pagado
+      Total: $1.234.567
+      Cliente: Nombre · 300 123 4567 · Ciudad
+      Avisos: Plegable Grande (Coralino) ×1, …
+      Envío: Coordinadora Ground $29.030»
+   - Prueba: con fetch simulado, comprueba que con token va el encabezado, que sin token no
+     va, y que el cuerpo trae voz:false.
+2. Descripción del pago en src/app/api/pago/crear/route.ts: «MUFFMENT · 1 aviso» en singular
+   y «MUFFMENT · N avisos» en plural (cuenta avisos, no entradas vacías). Prueba de las dos.
+3. Pruebas desactualizadas por la ronda 54 del showroom (el 5434 ya vale $260.000 en
+   showroom-fuente/productos.json): hoy «npm test» falla en
+   - src/lib/tienda/precios.test.ts «5434 queda por cotizar» (ahora es 260000), y
+   - src/lib/tienda/cajas.test.ts «Un aviso sin precio impide cotizar el envío del carrito».
+   Actualízalas: el 5434 cotiza $260.000. Para seguir probando la regla de «por cotizar»,
+   usa en la prueba un producto de mentira sin valor, inyectado en la prueba (sin tocar
+   productos.json). «npm test» debe quedar todo en verde.
+4. Pedido rechazado: hoy /api/pago/estado solo actualiza el pedido cuando Bold dice APPROVED.
+   Si Bold dice REJECTED o FAILED, marca el pedido como «rechazado» (sin aviso a Jon y sin
+   pagado_en), solo si estaba en «pendiente_pago». Prueba con fetch simulado.
+5. Quita la advertencia MODULE_TYPELESS_PACKAGE_JSON de «npm test» sin cambiar el tipo de
+   módulo del proyecto Next (p. ej. nombrando las pruebas .test.mts o con la opción que
+   corresponda); si no se puede sin riesgo, déjalo y explícalo.
+
+NO TOCAR
+public/mundo/index.html, showroom-fuente/, supabase/migrations/ (la tabla ya está creada:
+no la cambies), variables de entorno reales.
+
+CÓMO PROBARLO
+npm test (todo en verde), npx tsc --noEmit, eslint de lo tocado y npm run build.
+En el informe pega la salida de npm test y un ejemplo del cuerpo JSON del aviso (con datos de
+ejemplo, sin token).
