@@ -45,5 +45,6 @@ Actualizado: 2026-12-01 · Fase: **estudio terminado, plan listo para Jon. No se
 - `POST https://api.envia.com/ship/rate/` responde 200 con la credencial del entorno. Prueba: Medellín (05001000) → Bogotá (11001000), caja 120×60×10 cm, 15 kg → Coordinadora Ground $33.590 (incluye seguro $6.200), día siguiente. Pesos/medidas usados son de ejemplo.
 
 ### Bloqueos
+- **Vercel no despliega:** todos los despliegues (también el último de main) fallan con «Account is blocked». Sin esto no hay vista previa para comparar el showroom ni probar pagos. Jon debe revisarlo en el panel de Vercel.
 - **Repo del showroom** (`iamdisenoco/iamdisenoco-sim-equipo`, rama `claude/showroom-vecindario`): agregarlo a esta sesión fue denegado por permisos. Bloque 1 no puede empezar sin leerlo.
 - La tarea del encargo figura como #1390, pero en `cerebro.tareas` es la **#1391** (id 859e134b-…); la #1369 es el showroom.
