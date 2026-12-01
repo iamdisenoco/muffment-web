@@ -1,0 +1,39 @@
+ENCARGO 05 · Registro del pedido en Supabase y aviso a Jon
+Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 04)
+Entrega: bundle /tmp/encargo-05-pedido-aviso.bundle (origin/claude/mundo-tienda..HEAD)
+         e informe /tmp/encargo-05-informe.md
+
+REGLA DURA: NO apliques la migración a ninguna base. Solo escribe el archivo SQL; la
+orquestadora lo revisa y lo aplica. Ninguna llave en código, repo ni informe.
+
+OBJETIVO
+1. supabase/migrations/<AAAAMMDDHHMMSS>_pedidos_web.sql con la tabla public.pedidos_web
+   exactamente como en ESTADO.md («Propuesta: tabla de pedidos», aprobada):
+   id uuid pk default gen_random_uuid(), creado_en timestamptz not null default now(),
+   referencia text not null unique, estado text not null default 'pendiente_pago' con check
+   (pendiente_pago, pagado, rechazado, anulado, despachado), cliente jsonb not null,
+   envio jsonb not null, items jsonb not null, subtotal integer not null,
+   valor_envio integer not null, total integer not null, moneda text not null default 'COP',
+   cotizacion_envio jsonb, bold jsonb, pagado_en timestamptz, actualizado_en timestamptz.
+   Índices en estado y creado_en. RLS activado y SIN políticas (solo el rol de servicio).
+   Comentarios en español en la tabla y columnas.
+2. src/lib/tienda/pedido.ts: implementa registrarPedido / actualizarPedido / leerPedido con
+   la API REST de Supabase (fetch a SUPABASE_URL/rest/v1/pedidos_web con la llave
+   SUPABASE_SERVICE_ROLE_KEY en el servidor; sin dependencias nuevas si se puede). Si faltan
+   las variables, el pago NO debe iniciar: error claro «No pudimos registrar tu pedido,
+   escríbenos por WhatsApp».
+   actualizarPedido a «pagado» es idempotente: si ya estaba pagado no repite el aviso.
+3. Aviso a Jon: al pasar a «pagado», POST JSON a process.env.AVISO_PEDIDO_URL (si existe) con
+   { referencia, total, cliente: {nombre, celular, ciudad}, items: [nombre ×cantidad],
+   envio: {transportadora, valor} } y un campo texto con un resumen legible en español
+   («Nuevo pedido MW-… por $1.234.567: …»). Tiempo límite 5 s; si falla, se registra en el
+   pedido (bold.aviso_error) pero no rompe la respuesta al cliente. No inventes la URL.
+4. /gracias muestra la referencia y el resumen del pedido leído del servidor (no del
+   navegador) cuando esté pagado.
+
+CÓMO PROBARLO
+- tsc, eslint, tests y npm run build sin errores.
+- Valida el SQL con un Postgres local efímero si hay uno disponible (o pglite); si no, dilo.
+- Tests de pedido.ts con fetch simulado: registrar, actualizar a pagado dos veces (un solo
+  aviso), variables ausentes.
+- Informe con el SQL completo pegado, para revisión.

@@ -1,0 +1,76 @@
+ENCARGO 04 · Pago con Bold en MODO PRUEBAS
+Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 03)
+Entrega: bundle /tmp/encargo-04-pago-bold.bundle (origin/claude/mundo-tienda..HEAD)
+         e informe /tmp/encargo-04-informe.md
+
+REGLAS DURAS
+- Solo modo pruebas. Ninguna llave escrita en el código, en el repo ni en el informe.
+- La llave secreta (BOLD_SECRET_KEY) solo se usa en el servidor. En el navegador solo va la
+  llave de identidad (NEXT_PUBLIC_BOLD_API_KEY).
+- El monto lo calcula SIEMPRE el servidor (avisos con precios.ts + envío recotizado). Nada que
+  venga del navegador decide el precio.
+- Si falta una variable: mensaje claro al cliente «No pudimos iniciar el pago, escríbenos por
+  WhatsApp» (con el enlace de WhatsApp), nunca un error en blanco.
+
+DOCUMENTACIÓN OFICIAL DE BOLD (léela antes de escribir y cita la URL en comentarios)
+- Botón de pagos, integración manual y firma de integridad:
+  https://developers.bold.co/pagos-en-linea/boton-de-pagos/integracion-manual/integracion-manual
+  Firma = SHA-256 en hexadecimal de la cadena {orderId}{monto}{moneda}{llave secreta}, sin
+  separadores (monto entero en COP).
+- Llaves (identidad pública / secreta; hay un par de pruebas y otro de producción):
+  https://developers.bold.co/pagos-en-linea/llaves-de-integracion
+- Modo pruebas y tarjetas de prueba (VISA aprobada 4111111111111111, rechazada
+  4970110000000062): https://developers.bold.co/pagos-en-linea/boton-de-pagos/ambiente-pruebas
+  En pruebas Bold NO envía webhooks: el estado se confirma con la API de consulta.
+- Consulta de estado: GET https://payments.api.bold.co/v2/payment-voucher/{orderId} con
+  header «Authorization: x-api-key <llave de identidad>»; campo payment_status (APPROVED,
+  REJECTED, FAILED, PENDING, PROCESSING, VOIDED, NO_TRANSACTION_FOUND). Puede tardar hasta
+  10 min en aparecer: https://developers.bold.co/pagos-en-linea/boton-de-pagos/consulta-de-transacciones
+- Webhook (para producción): https://developers.bold.co/webhook — firma x-bold-signature =
+  HMAC-SHA256 en hex del cuerpo crudo codificado en Base64, con la llave secreta; responder
+  200 en menos de 2 s.
+
+LO QUE YA HAY (sitio viejo, úsalo de referencia, no lo copies a ciegas)
+src/app/api/bold/sign/route.ts (firma, pero recibe el monto del navegador: NO sirve así),
+src/app/api/bold/webhook/route.ts (acepta peticiones sin firma: NO sirve así),
+src/app/carrito/page.tsx viejo (componente CustomPayButton que carga
+https://checkout.bold.co/library/boldPaymentButton.js y abre new BoldCheckout({...}).open()).
+
+OBJETIVO
+1. src/lib/tienda/pedido.ts: interfaz registrarPedido / actualizarPedido / leerPedido.
+   En este encargo, implementación provisional que NO persiste en base (el encargo 05 la
+   conecta a Supabase); deja el contrato estable.
+2. POST /api/pago/crear: recibe carrito crudo + datos del cliente + destino + identificador de
+   la opción de envío elegida. Valida datos, recalcula avisos (precios.ts) y vuelve a cotizar
+   el envío en el servidor, toma la opción elegida (si ya no existe, error claro para que el
+   cliente vuelva a elegir). Crea la referencia MW-AAAAMMDD-XXXXXX (aleatoria, única), el
+   total entero en COP, la firma de integridad, llama a registrarPedido (estado
+   pendiente_pago) y devuelve { orderId, amount, currency:"COP", apiKey (identidad),
+   integritySignature, description (≤100 caracteres, «MUFFMENT · N avisos»),
+   redirectionUrl: <origen>/gracias, customerData } — nada de la llave secreta.
+3. /carrito: el botón «Continuar al pago» se habilita cuando el formulario es válido y hay
+   una opción de envío elegida; llama a /api/pago/crear y abre el checkout de Bold con esos
+   datos (librería oficial, misma pestaña o modal). Debajo, «Pago seguro con Bold» y la nota
+   «Bajo pedido: entrega aproximada en 4 semanas».
+4. GET /api/pago/estado?orderId=…: consulta la API de Bold desde el servidor y devuelve
+   { estado } normalizado; si APPROVED llama a actualizarPedido(pagado).
+5. /gracias NUEVA del sitio nuevo (SiteHeader/SiteFooter): lee bold-order-id de la URL,
+   consulta /api/pago/estado (reintenta cada 5 s hasta 2 min mientras sea PROCESSING,
+   PENDING o NO_TRANSACTION_FOUND), y muestra: aprobado (gracias, referencia, «te
+   contactamos por WhatsApp con la fecha de despacho», vacía el carrito del localStorage
+   muffment.showroom.carrito.v1), rechazado/fallido (botón para volver a /carrito, el carrito
+   se conserva) o pendiente. Reemplaza la /gracias vieja igual que se hizo con /carrito.
+6. /api/bold/webhook (para cuando haya producción): rechaza con 401 si falta o no coincide la
+   firma; con SALE_APPROVED llama actualizarPedido(pagado) usando data.metadata.reference;
+   idempotente por payment_id; responde 200 rápido. /api/bold/sign viejo: elimínalo o haz
+   que responda 410, para que nadie firme montos enviados por el navegador.
+
+CÓMO PROBARLO
+- tsc, eslint, tests (firma: un caso con valores de ejemplo calculado a mano; webhook: firma
+  válida, inválida y ausente) y npm run build sin errores.
+- Sin variables de Bold: /carrito muestra el mensaje claro y no se rompe.
+- Si existen NEXT_PUBLIC_BOLD_API_KEY y BOLD_SECRET_KEY de PRUEBAS en el entorno donde
+  corres: compra completa de prueba con Playwright (Plegable Grande, envío a Bogotá, tarjeta
+  4111111111111111) hasta /gracias «aprobado»; otra con la tarjeta rechazada. Capturas de
+  cada paso en /tmp/encargo-04-capturas/. Si no existen, dilo en el informe con esas palabras
+  y deja el guion de Playwright listo en scripts/prueba-pago.mjs para correrlo después.
