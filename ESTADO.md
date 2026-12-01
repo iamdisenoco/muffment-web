@@ -12,9 +12,17 @@ Actualizado: 2026-12-01 · Fase: **estudio terminado, plan listo para Jon. No se
 6. **Bloque 5 – Pedido guardado y aviso a Jon:** tabla nueva de pedidos web en Supabase (te muestro el diseño antes de crearla) y aviso cuando entre un pago.
 
 **Lo que necesito de ti, en este orden:**
+0. Conectar la cuenta nueva de Vercel a Claude (hoy solo veo la vieja, que está bloqueada).
 1. Permiso para que esta sesión lea el repositorio del showroom (sim-equipo); hoy está bloqueado y sin eso no puedo empezar el bloque 1.
 2. Peso y medidas de la caja plana de cada producto (si no los tienes, propongo valores y los marco «por confirmar»).
 3. Para el bloque 4: entrar a tu panel de Bold y sacar las **llaves de pruebas** (te doy los pasos uno a uno ese día).
+
+### Ampliación del 1-dic (portada, preguntas frecuentes, Vercel nuevo)
+
+- **Cuenta de Vercel:** esta sesión solo ve la cuenta vieja («iamdisenoco's projects»), y esa cuenta está bloqueada para publicar. **La cuenta nueva no aparece**, así que no estamos conectados a ella. Falta que Jon conecte la cuenta nueva a Claude (conector de Vercel) o me invite a ese equipo; después creo ahí el proyecto muffment-web y publico solo una versión de prueba.
+- **Bloque 0 – Portada nueva** (va antes del showroom): la misma portada del sitio 1 (fondo azul cobalto, letra Bagel crema, el muñeco asomándose y productos cayendo a los lados), con el texto «Welcome to MUFFMENT World». «World» lleva cada letra en uno de los colores del sitio 1 (naranja, amarillo, verde, rosado, azul claro) y todas las letras se mecen un poquito. Abajo, dos botones: «Ver productos» (lleva al Mundo MUFFMENT) y «Preguntas frecuentes».
+- **Bloque 0b – Preguntas frecuentes:** las de Jon (empresa de diseño, todo diseñado desde cero, lámina plegada, corte láser, galvanizada o inoxidable, bajo pedido, unas 4 semanas, llega para armar con manual) más las que ya están en la web (pintura horneable con más de 90 colores, 3 años de garantía, formas de poner la información).
+- **Por confirmar con Jon:** (a) en el sitio 1 los colores de las letras salían solo al pasar el mouse; propongo que en «World» se vean fijos. (b) La web dice «proceso de metalizado antes de pintar» y Jon dice «galvanizada o inoxidable»: ¿se dicen las dos cosas? (c) Lo que haya en ventas.md y reglas/ del repositorio SIM no lo pude leer porque ese repositorio está bloqueado para esta sesión.
 
 ---
 
