@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { guardarCarritoShowroom } from "@/lib/tienda/carrito-showroom";
-import { errorPago, type EstadoPago } from "@/lib/tienda/pago";
+import { errorPago, type EstadoPago, type ResumenPedido } from "@/lib/tienda/pago";
+
+import { formatCOP } from "@/lib/utils";
 
 const finales = new Map<EstadoPago, string>([
   ["pagado", "¡Gracias por tu compra!"],
@@ -13,13 +15,27 @@ const finales = new Map<EstadoPago, string>([
   ["anulado", "El pago fue anulado"],
 ]);
 
-export function ResultadoPago({ orderId }: { orderId?: string }) {
-  const [estado, setEstado] = useState<EstadoPago>();
+export function ResultadoPago({ orderId, resumenInicial }: { orderId?: string; resumenInicial?: ResumenPedido }) {
+  const [estado, setEstado] = useState<EstadoPago | undefined>(resumenInicial ? "pagado" : undefined);
+  const [resumen, setResumen] = useState(resumenInicial);
   const [terminoEspera, setTerminoEspera] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!orderId) return;
+
+    function vaciarCarrito() {
+      try {
+        guardarCarritoShowroom([]);
+      } catch {
+        setError("El navegador impidió vaciar el carrito.");
+      }
+    }
+
+    if (resumenInicial) {
+      vaciarCarrito();
+      return;
+    }
 
     // En pruebas la confirmación depende de esta consulta.
     // https://developers.bold.co/pagos-en-linea/boton-de-pagos/ambiente-pruebas
@@ -48,11 +64,8 @@ export function ResultadoPago({ orderId }: { orderId?: string }) {
           if (finales.has(recibido)) {
             clearTimeout(limite);
             if (recibido === "pagado") {
-              try {
-                guardarCarritoShowroom([]);
-              } catch {
-                setError("El navegador impidió vaciar el carrito.");
-              }
+              setResumen(datos.resumen);
+              vaciarCarrito();
             }
             return;
           }
@@ -75,7 +88,7 @@ export function ResultadoPago({ orderId }: { orderId?: string }) {
       clearTimeout(limite);
       controlador.abort();
     };
-  }, [orderId]);
+  }, [orderId, resumenInicial]);
 
   const tituloFinal = estado && finales.get(estado);
   const titulo = !orderId ? "Necesitamos la referencia del pedido"
@@ -102,8 +115,21 @@ export function ResultadoPago({ orderId }: { orderId?: string }) {
         {orderId && (
           <dl>
             <dt className="text-sm font-semibold">Referencia</dt>
-            <dd className="mt-1 break-all font-mono text-base">{orderId}</dd>
+            <dd className="mt-1 break-all font-mono text-base">{resumen?.referencia ?? orderId}</dd>
           </dl>
+        )}
+        {resumen && (
+          <div className="w-full border-t border-cobalt/25 pt-4">
+            <h2 className="font-semibold">Resumen del pedido</h2>
+            <ul className="mt-2 space-y-1">
+              {resumen.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+              <dt>Subtotal</dt><dd>{formatCOP(resumen.subtotal)}</dd>
+              <dt>Envío · {resumen.envio.transportadora}</dt><dd>{formatCOP(resumen.envio.valor)}</dd>
+              <dt className="font-semibold">Total</dt><dd className="font-semibold">{formatCOP(resumen.total)}</dd>
+            </dl>
+          </div>
         )}
         {error === errorPago && <WhatsAppButton variant="ghost" size="sm" />}
         {(!orderId || (tituloFinal && estado !== "pagado")) && (

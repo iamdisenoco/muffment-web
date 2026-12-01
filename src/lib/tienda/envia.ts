@@ -45,7 +45,7 @@ export type RespuestaEnvio =
   | { opciones: OpcionEnvio[] }
   | { error: string; sinOpciones?: boolean };
 
-type TarifaEnvia = {
+export type TarifaEnvia = {
   service?: string;
   serviceDescription?: string;
   currency?: string;
@@ -86,7 +86,7 @@ export async function cotizarEnvio(
       throw new Error("La transportadora no devolvió tarifas.");
     }
 
-    return datos.data.flatMap((tarifa: TarifaEnvia | null): OpcionEnvio[] => {
+    return datos.data.flatMap((tarifa: TarifaEnvia | null): { opcion: OpcionEnvio; tarifa: TarifaEnvia }[] => {
       if (!tarifa || tarifa.currency !== "COP" || typeof tarifa.service !== "string" ||
           !tarifa.service || tarifa.dropOff === 1 ||
           (typeof tarifa.totalPrice !== "number" && typeof tarifa.totalPrice !== "string")) return [];
@@ -94,7 +94,7 @@ export async function cotizarEnvio(
       if (!Number.isFinite(precio) || precio <= 0) return [];
       const estimacion = typeof tarifa.deliveryEstimate === "string" ? tarifa.deliveryEstimate.trim() : "";
       const dias = tarifa.deliveryDate;
-      return [{
+      return [{ tarifa, opcion: {
         id: `${carrier}:${tarifa.service}`,
         transportadora: nombre,
         servicio: tarifa.serviceDescription || tarifa.service,
@@ -102,19 +102,19 @@ export async function cotizarEnvio(
         diasEstimados: estimacion || (dias?.timeUnit === "days" && Number.isFinite(dias.dateDifference)
           ? `${dias.dateDifference} días` : null),
         masBarata: false,
-      }];
+      } }];
     });
   }));
 
   const disponibles = resultados
     .flatMap((resultado) => resultado.status === "fulfilled" ? resultado.value : [])
-    .sort((a, b) => a.precio - b.precio || a.id.localeCompare(b.id));
-  const ids = new Set<string>();
-  const opciones = disponibles.filter(({ id }) => {
-    if (ids.has(id)) return false;
-    ids.add(id);
-    return true;
+    .sort(({ opcion: a }, { opcion: b }) => a.precio - b.precio || a.id.localeCompare(b.id));
+  const tarifas = new Map<string, TarifaEnvia>();
+  const opciones = disponibles.flatMap(({ opcion, tarifa }) => {
+    if (tarifas.has(opcion.id)) return [];
+    tarifas.set(opcion.id, tarifa);
+    return [opcion];
   });
   if (opciones.length) opciones[0].masBarata = true;
-  return { opciones, huboRespuesta: resultados.some(({ status }) => status === "fulfilled") };
+  return { opciones, tarifas, huboRespuesta: resultados.some(({ status }) => status === "fulfilled") };
 }

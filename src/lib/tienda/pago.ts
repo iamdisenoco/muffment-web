@@ -1,3 +1,4 @@
+export const errorRegistroPedido = "No pudimos registrar tu pedido, escríbenos por WhatsApp";
 export const errorPago = "No pudimos iniciar el pago, escríbenos por WhatsApp";
 export const referenciaPedido = /^MW-\d{8}-[A-Z0-9]{6}$/;
 
@@ -14,4 +15,12 @@ export type PagoBold = {
   description: string;
   redirectionUrl: string;
   customerData: string;
+};
+
+export type ResumenPedido = {
+  referencia: string;
+  items: string[];
+  subtotal: number;
+  envio: { transportadora: string; valor: number };
+  total: number;
 };

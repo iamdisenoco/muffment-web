@@ -87,7 +87,7 @@ export function DatosEnvio({ datos, onChange }: { datos: Datos; onChange: (datos
                         ? municipios.departamentos.map(({ codigo, nombre }) => <option key={codigo} value={codigo}>{nombre}</option>)
                         : departamento?.municipios.map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
                     </select>
-                  : <input {...props} required
+                  : <input {...props} required={id !== "codigoPostal"}
                     type={"type" in campo ? campo.type : "text"}
                     inputMode={"inputMode" in campo ? campo.inputMode : undefined}
                     autoComplete={"autoComplete" in campo ? campo.autoComplete : undefined}

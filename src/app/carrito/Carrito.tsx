@@ -9,7 +9,7 @@ import type { RespuestaEnvio } from "@/lib/tienda/envia";
 import type { Cotizacion } from "@/lib/tienda/precios";
 import { formatCOP, whatsappLink } from "@/lib/utils";
 import { validarDatos, type Datos } from "@/lib/tienda/datos-envio";
-import { errorPago, type PagoBold } from "@/lib/tienda/pago";
+import { errorPago, errorRegistroPedido, type PagoBold } from "@/lib/tienda/pago";
 import { DatosEnvio, leerDatos } from "./DatosEnvio";
 
 type CheckoutBold = new (datos: Omit<PagoBold, "amount"> & { amount: string }) => { open(): void };
@@ -23,14 +23,15 @@ type Respuesta = { carrito: unknown[]; cotizacion?: Cotizacion; error?: string }
 function MensajePago({ mensaje }: { mensaje: string }) {
   return (
     <p role="alert" className="mt-3 text-sm">
-      {mensaje === errorPago
-        ? <>No pudimos iniciar el pago, <a className="underline underline-offset-4" href={whatsappLink("Hola MUFFMENT, necesito ayuda con el pago de mi pedido.")} target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a></>
+      {mensaje === errorPago || mensaje === errorRegistroPedido
+        ? <>{mensaje.split(", ")[0]}, <a className="underline underline-offset-4" href={whatsappLink("Hola MUFFMENT, necesito ayuda con el pago de mi pedido.")} target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a></>
         : mensaje}
     </p>
   );
 }
 
-export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
+export function Carrito({ errorConfiguracion }: { errorConfiguracion?: string }) {
+  const pagoDisponible = !errorConfiguracion;
   const carrito = useCarritoShowroom();
   const [respuesta, setRespuesta] = useState<Respuesta>();
   const [datos, setDatos] = useState<Datos>(leerDatos);
@@ -40,8 +41,8 @@ export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
   const cotizacion = vigente?.cotizacion;
   const { departamento, ciudad, direccion, barrio, codigoPostal } = datos;
   const solicitud = cotizacion?.total != null && departamento && ciudad && direccion?.trim() &&
-    barrio?.trim() && /^\d{6}$/.test(codigoPostal?.trim() ?? "")
-    ? JSON.stringify({ carrito, destino: { departamento, ciudad, direccion: direccion.trim(), barrio: barrio.trim(), codigoPostal: codigoPostal?.trim() } })
+    barrio?.trim() && (!codigoPostal?.trim() || /^\d{6}$/.test(codigoPostal.trim()))
+    ? JSON.stringify({ carrito, destino: { departamento, ciudad, direccion: direccion.trim(), barrio: barrio.trim(), codigoPostal: codigoPostal?.trim() ?? "" } })
     : "";
   const [revisionEnvio, setRevisionEnvio] = useState(0);
   const [abriendoPago, setAbriendoPago] = useState(false);
@@ -116,7 +117,7 @@ export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
     return (
       <section className="border-y border-cobalt/20 py-10 md:py-14">
         <p className="text-xl">Tu carrito está vacío.</p>
-        {!pagoDisponible && <MensajePago mensaje={errorPago} />}
+        {errorConfiguracion && <MensajePago mensaje={errorConfiguracion} />}
         <Link href="/mundo" prefetch={false} className="mt-6 inline-flex rounded-full bg-cobalt px-6 py-3 font-semibold text-cream">
           Ver productos
         </Link>
@@ -174,7 +175,7 @@ export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
     }
   }
 
-  const mensajePago = pagoDisponible ? errorAlPagar : errorPago;
+  const mensajePago = errorConfiguracion || errorAlPagar;
   const datosValidos = !Object.keys(validarDatos(datos)).length;
 
   return (
@@ -229,7 +230,7 @@ export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
               <dt>Envío</dt><dd>{mostrarPrecio(elegida.precio)}</dd>
             </dl>
           )}
-          {!solicitud && <p className="mt-1 text-sm">Completa el destino y el código postal para cotizar el envío.</p>}
+          {!solicitud && <p className="mt-1 text-sm">Completa el destino para cotizar el envío.</p>}
           {solicitud && !envioVigente && <p role="status" className="mt-1 text-sm">Cotizando el envío…</p>}
           {envioVigente && "error" in envioVigente && (
             <div role={envioVigente.sinOpciones ? "status" : "alert"} className="mt-2 text-sm">

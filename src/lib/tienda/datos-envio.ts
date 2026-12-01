@@ -9,7 +9,7 @@ export const campos = [
   { id: "ciudad", label: "Ciudad o municipio", autoComplete: "address-level2" },
   { id: "direccion", label: "Dirección", autoComplete: "street-address" },
   { id: "barrio", label: "Barrio", autoComplete: "address-level3" },
-  { id: "codigoPostal", label: "Código postal", autoComplete: "postal-code", inputMode: "numeric" },
+  { id: "codigoPostal", label: "Código postal (opcional)", autoComplete: "postal-code", inputMode: "numeric" },
   { id: "indicaciones", label: "Indicaciones (opcional)" },
 ] as const;
 
@@ -19,7 +19,7 @@ export type Datos = Partial<Record<Campo, string>>;
 export function validarDatos(datos: Datos): Datos {
   const errores: Datos = {};
   for (const { id, label } of campos) {
-    if (id !== "indicaciones" && !datos[id]?.trim()) errores[id] = `Completa el campo «${label}».`;
+    if (id !== "indicaciones" && id !== "codigoPostal" && !datos[id]?.trim()) errores[id] = `Completa el campo «${label}».`;
   }
   if (datos.documento?.trim() && !/^\d+(?:[.\s]\d+)*(?:-\d)?$/.test(datos.documento.trim())) {
     errores.documento = "Ingresa una cédula o NIT válido.";
@@ -58,8 +58,11 @@ export function validarDestino(destino: {
   if (!zona?.municipios.some(([codigo]) => codigo === destino.ciudad)) {
     return "Selecciona una ciudad o municipio válido para el departamento.";
   }
-  if (!destino.direccion || !destino.barrio || !/^\d{6}$/.test(destino.codigoPostal) ||
-      !destino.codigoPostal.startsWith(destino.ciudad.slice(0, 2))) {
-    return "Completa la dirección y el barrio e ingresa un código postal válido del departamento.";
+  if (!destino.direccion || !destino.barrio) {
+    return "Completa la dirección y el barrio.";
+  }
+  if (destino.codigoPostal && (!/^\d{6}$/.test(destino.codigoPostal) ||
+      !destino.codigoPostal.startsWith(destino.ciudad.slice(0, 2)))) {
+    return "Ingresa un código postal válido del departamento.";
   }
 }

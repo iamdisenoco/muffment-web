@@ -3,11 +3,13 @@ import { firmarPago, leerLlavesBold } from "@/lib/tienda/bold";
 import { armarPaquetes } from "@/lib/tienda/cajas";
 import { texto, validarDatos } from "@/lib/tienda/datos-envio";
 import { cotizarEnvio } from "@/lib/tienda/envia";
-import { errorPago, type PagoBold } from "@/lib/tienda/pago";
-import { registrarPedido } from "@/lib/tienda/pedido";
+import { errorPago, errorRegistroPedido, type PagoBold } from "@/lib/tienda/pago";
+import { pedidosDisponibles, registrarPedido } from "@/lib/tienda/pedido";
 import { cotizarCarrito } from "@/lib/tienda/precios";
 
 export async function POST(request: Request) {
+  if (!pedidosDisponibles()) return Response.json({ error: errorRegistroPedido }, { status: 503 });
+
   const llaves = leerLlavesBold();
   if (!llaves) return Response.json({ error: errorPago }, { status: 503 });
 
@@ -46,7 +48,7 @@ export async function POST(request: Request) {
   if (!llaveEnvio) return Response.json({ error: errorPago }, { status: 503 });
 
   try {
-    const { opciones, huboRespuesta } = await cotizarEnvio(
+    const { opciones, tarifas, huboRespuesta } = await cotizarEnvio(
       { ...destino, nombre: cliente.nombre.slice(0, 100), celular: cliente.celular },
       armarPaquetes(cotizacion.lineas),
       llaveEnvio,
@@ -59,8 +61,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "La opción de envío ya no está disponible. Vuelve a elegir.", volverAElegirEnvio: true }, { status: 409 });
     }
 
-    const amount = Math.round(cotizacion.total + envio.precio);
-    if (!Number.isSafeInteger(amount) || amount < 1000) {
+    const valorEnvio = Math.round(envio.precio);
+    const amount = cotizacion.total + valorEnvio;
+    if (!Number.isSafeInteger(amount) || amount < 1000 || amount > 2_147_483_647) {
       return Response.json({ error: "El total del pedido está fuera del rango válido." }, { status: 422 });
     }
 
@@ -70,9 +73,11 @@ export async function POST(request: Request) {
       const sufijo = randomInt(36 ** 6).toString(36).toUpperCase().padStart(6, "0");
       const orderId = `MW-${fecha}-${sufijo}`;
       const registrado = await registrarPedido({
-        orderId, estado: "pendiente_pago", cliente, destino, carrito,
-        avisos: cotizacion.lineas, envio, monto: amount, moneda: currency,
-      });
+        referencia: orderId, cliente, envio: destino, items: cotizacion.lineas,
+        subtotal: cotizacion.total, valor_envio: valorEnvio, total: amount, moneda: currency,
+        cotizacion_envio: { ...envio, respuesta: tarifas.get(envio.id) },
+      }).catch(() => null);
+      if (registrado === null) return Response.json({ error: errorRegistroPedido }, { status: 502 });
       if (!registrado) continue;
 
       const pago: PagoBold = {
@@ -92,5 +97,5 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: errorPago }, { status: 502 });
   }
-  return Response.json({ error: errorPago }, { status: 503 });
+  return Response.json({ error: errorRegistroPedido }, { status: 503 });
 }

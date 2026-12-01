@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/mundo/SiteHeader";
 import { SiteFooter } from "@/components/mundo/SiteFooter";
 import { leerLlavesBold } from "@/lib/tienda/bold";
+import { pedidosDisponibles } from "@/lib/tienda/pedido";
+import { errorPago, errorRegistroPedido } from "@/lib/tienda/pago";
 import { Carrito } from "./Carrito";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Carrito" };
 
 export default function CarritoPage() {
+  const errorConfiguracion = !pedidosDisponibles() ? errorRegistroPedido : !leerLlavesBold() ? errorPago : undefined;
   return (
     <>
       <SiteHeader />
@@ -17,7 +20,7 @@ export default function CarritoPage() {
           <h1 className="mb-8 text-5xl leading-none md:mb-12 md:text-7xl" style={{ fontFamily: "var(--font-bagel)" }}>
             Tu carrito
           </h1>
-          <Carrito pagoDisponible={Boolean(leerLlavesBold())} />
+          <Carrito errorConfiguracion={errorConfiguracion} />
         </div>
       </main>
       <SiteFooter />

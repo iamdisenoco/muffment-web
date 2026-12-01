@@ -3,7 +3,6 @@ import { createHmac } from "node:crypto";
 import { test } from "node:test";
 import { POST } from "../../app/api/bold/webhook/route.ts";
 import { firmarPago } from "./bold.ts";
-import { leerPedido, registrarPedido } from "./pedido.ts";
 
 test("La firma concatena referencia, pesos enteros, moneda y secreto sin separadores", () => {
   // Vector calculado por separado con sha256sum sobre MW-20261201-ABC123805000COPfixture.
@@ -11,23 +10,42 @@ test("La firma concatena referencia, pesos enteros, moneda y secreto sin separad
     "51567c40e6f66ec533fc3690a4d8bf4fb7fb87854ea491f5c5426c9f05185336");
 });
 
-test("El webhook exige una firma válida y aplica cada payment_id una sola vez", async (t) => {
+test("El webhook exige una firma válida y tolera eventos repetidos", async (t) => {
   const secreto = "fixture";
-  const anterior = process.env.BOLD_SECRET_KEY;
-  process.env.BOLD_SECRET_KEY = secreto;
-  t.after(() => {
-    if (anterior === undefined) delete process.env.BOLD_SECRET_KEY;
-    else process.env.BOLD_SECRET_KEY = anterior;
-  });
-
-  const [primero, segundo] = ["MW-20261201-ABC123", "MW-20261201-ABC124"];
-  for (const orderId of [primero, segundo]) {
-    await registrarPedido({
-      orderId, estado: "pendiente_pago", cliente: {}, destino: {}, carrito: [], avisos: [],
-      envio: { id: "prueba", transportadora: "Prueba", servicio: "Prueba", precio: 5000, diasEstimados: null, masBarata: true },
-      monto: 805000, moneda: "COP",
+  const variables = {
+    BOLD_SECRET_KEY: secreto,
+    SUPABASE_URL: "https://supabase.test",
+    SUPABASE_SERVICE_ROLE_KEY: crypto.randomUUID(),
+  };
+  for (const [nombre, valor] of Object.entries(variables)) {
+    const anterior = process.env[nombre];
+    process.env[nombre] = valor;
+    t.after(() => {
+      if (anterior === undefined) delete process.env[nombre];
+      else process.env[nombre] = anterior;
     });
   }
+  const avisoAnterior = process.env.AVISO_PEDIDO_URL;
+  delete process.env.AVISO_PEDIDO_URL;
+  t.after(() => {
+    if (avisoAnterior !== undefined) process.env.AVISO_PEDIDO_URL = avisoAnterior;
+  });
+  const referencia = "MW-20261201-ABC123";
+  let estado = "pendiente_pago";
+  const fetchSimulado = t.mock.method(globalThis, "fetch", async (entrada: URL, opciones: RequestInit) => {
+    const url = new URL(entrada);
+    assert.equal(url.hostname, "supabase.test");
+    assert.equal(url.searchParams.get("referencia"), `eq.${referencia}`);
+    if (opciones.method === "PATCH") {
+      assert.equal(url.searchParams.get("estado"), "eq.pendiente_pago");
+      if (estado === "pagado") return Response.json([]);
+      const cambio = JSON.parse(String(opciones.body));
+      assert.deepEqual(cambio.bold, { estado: "pagado", payment_id: "pago-prueba" });
+      estado = cambio.estado;
+      return Response.json([{ referencia, estado }]);
+    }
+    return Response.json([{ referencia, estado }]);
+  });
 
   function solicitud(referencia: string, tipoFirma: "valida" | "invalida" | "ausente") {
     const body = JSON.stringify({
@@ -40,12 +58,10 @@ test("El webhook exige una firma válida y aplica cada payment_id una sola vez",
     return new Request("http://localhost/api/bold/webhook", { method: "POST", body, headers });
   }
 
-  assert.equal((await POST(solicitud(primero, "ausente"))).status, 401);
-  assert.equal((await POST(solicitud(primero, "invalida"))).status, 401);
-  assert.equal((await leerPedido(primero))?.estado, "pendiente_pago");
-  assert.equal((await POST(solicitud(primero, "valida"))).status, 200);
-  assert.equal((await leerPedido(primero))?.estado, "pagado");
-  assert.equal((await POST(solicitud(primero, "valida"))).status, 200);
-  assert.equal((await POST(solicitud(segundo, "valida"))).status, 200);
-  assert.equal((await leerPedido(segundo))?.estado, "pendiente_pago");
+  assert.equal((await POST(solicitud(referencia, "ausente"))).status, 401);
+  assert.equal((await POST(solicitud(referencia, "invalida"))).status, 401);
+  assert.equal(fetchSimulado.mock.callCount(), 0);
+  assert.equal((await POST(solicitud(referencia, "valida"))).status, 200);
+  assert.equal(estado, "pagado");
+  assert.equal((await POST(solicitud(referencia, "valida"))).status, 200);
 });

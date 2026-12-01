@@ -1,6 +1,6 @@
 import { leerLlavesBold } from "@/lib/tienda/bold";
 import { errorPago, referenciaPedido, type EstadoPago } from "@/lib/tienda/pago";
-import { actualizarPedido } from "@/lib/tienda/pedido";
+import { actualizarPedido, leerPedido, resumirPedido } from "@/lib/tienda/pedido";
 
 const estados = new Map<string, EstadoPago>([
   ["APPROVED", "pagado"], ["REJECTED", "rechazado"], ["FAILED", "fallido"],
@@ -9,15 +9,21 @@ const estados = new Map<string, EstadoPago>([
 ]);
 
 export async function GET(request: Request) {
-  const llaves = leerLlavesBold();
-  if (!llaves) return Response.json({ error: errorPago }, { status: 503 });
-
   const orderId = new URL(request.url).searchParams.get("orderId");
   if (!orderId || !referenciaPedido.test(orderId)) {
     return Response.json({ error: "La referencia del pedido no es válida." }, { status: 400 });
   }
 
+  const cabeceras = { headers: { "Cache-Control": "no-store" } };
   try {
+    const pedido = await leerPedido(orderId);
+    if (pedido?.estado === "pagado" || pedido?.estado === "despachado") {
+      return Response.json({ estado: "pagado", resumen: resumirPedido(pedido) }, cabeceras);
+    }
+
+    const llaves = leerLlavesBold();
+    if (!llaves) return Response.json({ error: errorPago }, { status: 503 });
+
     // https://developers.bold.co/pagos-en-linea/boton-de-pagos/consulta-de-transacciones
     const respuesta = await fetch(`https://payments.api.bold.co/v2/payment-voucher/${orderId}`, {
       headers: { Authorization: `x-api-key ${llaves.apiKey}` },
@@ -27,8 +33,15 @@ export async function GET(request: Request) {
     const datos = await respuesta.json();
     const estado = estados.get(datos?.payment_status);
     if (estado && (respuesta.ok || (respuesta.status === 404 && estado === "sin_transaccion"))) {
-      if (estado === "pagado") await actualizarPedido(orderId, { estado });
-      return Response.json({ estado }, { headers: { "Cache-Control": "no-store" } });
+      if (estado === "pagado") {
+        const paymentId = typeof datos.payment_id === "string" ? datos.payment_id : undefined;
+        const confirmado = await actualizarPedido(orderId, { estado, paymentId });
+        if (confirmado?.estado === "pagado" || confirmado?.estado === "despachado") {
+          return Response.json({ estado, resumen: resumirPedido(confirmado) }, cabeceras);
+        }
+        return Response.json({ error: "No pudimos confirmar el pedido." }, { status: 502 });
+      }
+      return Response.json({ estado }, cabeceras);
     }
   } catch {
     // La confirmación puede reintentarse si Bold no está disponible.

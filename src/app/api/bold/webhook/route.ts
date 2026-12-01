@@ -23,7 +23,11 @@ export async function POST(request: Request) {
     const paymentId = evento.data?.payment_id;
     if (typeof referencia === "string" && referenciaPedido.test(referencia) &&
         typeof paymentId === "string" && paymentId) {
-      await actualizarPedido(referencia, { estado: "pagado", paymentId });
+      try {
+        await actualizarPedido(referencia, { estado: "pagado", paymentId });
+      } catch {
+        return new Response(null, { status: 503 });
+      }
     }
   }
   return new Response(null, { status: 200 });
