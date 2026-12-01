@@ -1,8 +1,11 @@
 # Showroom 3D de MUFFMENT
 
-Abre [dist/showroom.html](dist/showroom.html) en Chromium. El HTML autónomo reúne 25 modelos, la carta de color, las materas del Top Shelf,
+Abre [dist/showroom.html](dist/showroom.html) en Chromium. El HTML autónomo reúne 26 modelos, la carta de color, las materas del Top Shelf,
 Three.js y las fuentes. Funciona sin conexión.
 [productos.json](productos.json) define el tipo, la posición, el GLB y el color inicial de cada aviso.
+
+El catálogo se comparte con `/mundo` y cada producto con `/mundo/<código>` (por ejemplo, `/mundo/5411-2`).
+También se aceptan `?p=<código>` y `#p=<código>`, con el código de `productos.json`.
 
 En celular y escritorio, cada chip abre la fila de su sección y **Todos** reúne el catálogo.
 **Mesa** muestra los habladores sobre mesas individuales de 60 cm de diámetro y 75 cm de alto.
@@ -39,21 +42,26 @@ El muro conserva la textura fina y la sombra horneada de contacto del aviso.
 
 El HDRI [Studio Small 03](https://polyhaven.com/a/studio_small_03) de Poly Haven (CC0)
 está embebido en Radiance RGBE a 512 × 256, 529.457 bytes. Three.js lo filtra con PMREM.
-Una luz solar y una hemisférica se combinan con ese entorno de reflexión. Las fachadas,
+Una luz solar y una hemisférica se combinan con ese entorno de reflexión. Dos focos modelan los brillos
+del aviso abierto. Todas las láminas, incluidos seguros, platinas, bases y tableros,
+toman el color elegido. Los tornillos, las tuercas y los remaches conservan el acero
+inoxidable con el reflejo del estudio al cambiar de color. Las fachadas,
 el piso y el alero se agrupan en una malla, con mallas propias para la columna y los vidrios.
 La oclusión ambiental del entorno está pintada en los vértices. Los avisos, las mesas y la
 columna usan sombras de contacto con una textura compartida. La pintura ajusta la capa
 transparente, el brillo rasante y la rugosidad según el acabado. Los cantos del aviso actual
 redondean el reflejo con sus normales. El cielo y las nubes se dibujan en una malla.
-En escritorio, WebGL2 permite desenfocar el fondo de la ficha. El celular usa antialias nativo.
+En escritorio, WebGL2 permite desenfocar el fondo de la ficha. En celular, el fondo se dibuja
+en WebGL2 con antialias a 1× y conserva su profundidad delante del producto.
 
 > «cuando pase aviso por aviso, se debe centrar bien en la pantalla y debe ocupar casi todo… se queda muy abajo».
 
 La fila centra el aviso activo entre los filtros y el borde inferior de la vista. Al abrir la ficha,
 el aviso se encuadra sobre el panel inferior en celular y a la izquierda del panel lateral
 en escritorio. El render se activa al mover la cámara, animar un aviso o actualizar la escena.
-En escritorio el DPR tiene un tope de 2. En celular tiene un tope de 1,5 en reposo y 1
-durante el movimiento de cámara. Con `?fps=1` se muestran los FPS reales de la escena,
+El DPR general tiene un tope de 1,5. En celular, el aviso enfocado puede llegar a 2× al
+detener la cámara. Durante el gesto, la ficha usa 0,8× y la calle 1×. Con `?fps=1` se
+muestran los FPS reales de la escena,
 las llamadas de dibujo y los triángulos del último cuadro. La escena quieta registra 0 FPS.
 
 > «color: las bolitas al lado de las otras, más chiquitas, que uno pueda seleccionar, y que uno mueva esas bolitas y suene como un tin, como una ruedita para cambiar el color; se ven demasiado falsas, que se vean hiperrealistas».
@@ -79,17 +87,17 @@ información, el carrito pide confirmación.
 
 | Área de arte | Avisos | Adhesivo | Lámina magnética | Alto relieve de 2 mm |
 | --- | --- | ---: | ---: | ---: |
-| Piso grande | Top Shelf, Plegable Grande, Doble Lámina y ambos Ovalados | $60.000 | $95.000 | $180.000* |
-| Pared grande | Menú Display, 80 × 50 cm | $60.000 | $95.000 | $180.000* |
+| Piso grande | Top Shelf, Plegable Grande, Doble Lámina y ambos Ovalados | $60.000 | $95.000 | $180.000 |
+| Pared grande | Menú Display, 80 × 50 cm | $60.000 | $95.000 | $180.000 |
 | Piso mediano y Flag | Plegable Mediano y Aviso Flag, 46 × 46 cm | $35.000 | $45.000 | $110.000 |
-| Pared pequeña | Avisos de la columna y disco colgante | $18.000 | $35.000* | $65.000* |
-| Mesa | Habladores | $15.000* | $15.000* | — |
+| Pared pequeña | Avisos de la columna y disco colgante | $18.000 | $35.000 | $65.000 |
+| Mesa | Habladores | $15.000 | $15.000 | — |
 
-\* Valor supuesto. El Menú Display tiene un frente y el Doble Lámina tiene dos tableros
+El Menú Display tiene un frente y el Doble Lámina tiene dos tableros
 frontales. Para el Doble Lámina, el ejemplo se presenta en el tablero principal.
-Los avisos de la columna tienen una cara de arte. El catálogo toma el valor de referencia de
+Los avisos de la columna tienen una cara de arte. El 5427 de aluminio admite adhesivo y alto relieve. El catálogo toma el valor de referencia de
 OV20260096 para 5436 ($750.000) y 5437 ($807.000), registrados en la bitácora del 14 y 16 de octubre.
-El 5418 tiene valor supuesto de $110.000. El 5434 y el 5438 figuran por cotizar.
+El 5418 vale $110.000. El 5434 y el 5438 figuran por cotizar.
 
 La lámina magnética rectangular usa el logo a color de MUFFMENT y deja visible la pintura alrededor.
 El alto relieve usa letras extruidas de 2 mm con bisel.
@@ -107,7 +115,7 @@ La revisión identifica el archivo fuente de cada modelo. Los GLB de Menú y Fla
 | Plegable Grande | Repo del showroom, `diseno/aviso-plegable-lamina/v2/STEP/conjunto.step`, convertido con [plegable-glb.py](plegable-glb.py) | `f2347b3d` · 22-nov-2026 |
 | Top Shelf 5428 v2 | `/home/user/iamdisenoco-sim-equipo/diseno/aviso-topshelf-5428-lamina/v2/salida/conjunto.glb` | `e6669621` · 30-nov-2026. Asa a ras, button M6 y tuerca de seguridad |
 | Doble Lámina 5423 | `/home/user/wt-lamina-doblada-5423-5422/diseno/aviso-doble-lamina-5423-lamina/GLB/5423-conjunto.glb` | `89df42735ccf5baef5d47c217e77102e4d3db3a2` · Remate superior a ras de los parales, con canto 10 mm por encima y transiciones R3/R20. Base de dos C abiertas con radio interior de 100 mm y alas de 288 mm, y separador a ras del piso |
-| Plegable Mediano 5422 | `/home/user/wt-lamina-doblada-5423-5422/diseno/aviso-plegable-mediano-5422-lamina/GLB/conjunto.glb` | `d32584b8` · 30-nov-2026 |
+| Plegable Mediano 5422 | `/home/user/wt-lamina-doblada-5423-5422/diseno/aviso-plegable-mediano-5422-lamina/STEP/conjunto.step`, convertido con `plegable-glb.py` | `d32584b8` · 30-nov-2026 |
 | Aviso Ovalado Grande | `/home/user/wt-ovalado/diseno/aviso-ovalado-lamina/grande.glb` | `9282de1a` · 30-nov-2026 |
 | Aviso Ovalado Estándar | `/home/user/wt-ovalado/diseno/aviso-ovalado-lamina/estandar.glb` | `9282de1a` · 30-nov-2026 |
 | Menú Display | `diseno/5409-soporte-lamina/glb/5409_soporte_U_propuesta.glb` | `42c09907` · 26-oct-2026 |
@@ -141,7 +149,7 @@ y materiales mediante instancias.
 Desde `diseno/showroom-vecindario/`, con las revisiones de la tabla disponibles:
 
 ```bash
-npm install --no-save --package-lock=false @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.23.0 three@0.128.0 @fontsource/bagel-fat-one@5.3.0 @fontsource-variable/manrope@5.3.0 pako@2.1.0
+npm install --no-save --package-lock=false @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.23.0 three@0.128.0 @fontsource/bagel-fat-one@5.3.0 @fontsource-variable/manrope@5.3.0 pako@2.1.0 playwright@1.63.0 pngjs@7.0.0 pixelmatch@5.3.0
 ```
 
 Con Pillow y build123d 0.11.1 instalados en Python, ejecuta:
@@ -151,10 +159,12 @@ salida_glb="$(mktemp -d)"
 lamina=/home/user/wt-lamina-doblada-5423-5422/diseno
 git -C "$lamina/.." show 89df42735ccf5baef5d47c217e77102e4d3db3a2:diseno/aviso-doble-lamina-5423-lamina/GLB/5423-conjunto.glb > "$salida_glb/5423-origen.glb"
 python3 plegable-glb.py ../aviso-plegable-lamina/v2/STEP/conjunto.step "$salida_glb/plegable-origen.glb"
+python3 plegable-glb.py "$lamina/aviso-plegable-mediano-5422-lamina/STEP/conjunto.step" \
+  "$salida_glb/plegable-mediano-origen.glb" --nombre 'Plegable Mediano'
 node prep.mjs "$salida_glb/plegable-origen.glb" \
   /home/user/iamdisenoco-sim-equipo/diseno/aviso-topshelf-5428-lamina/v2/salida/conjunto.glb \
   "$salida_glb/5423-origen.glb" \
-  "$lamina/aviso-plegable-mediano-5422-lamina/GLB/conjunto.glb" \
+  "$salida_glb/plegable-mediano-origen.glb" \
   /home/user/wt-ovalado/diseno/aviso-ovalado-lamina \
   /home/user/aviso-glb-extra "$salida_glb"
 node materas.mjs "$salida_glb/materas.glb"
@@ -168,8 +178,8 @@ del Top Shelf y el Doble Lámina. En el visor, el Top Shelf rota +90° en X para
 El HTML comprime cada GLB por separado y lo descomprime al solicitarlo. Usa la función nativa
 del navegador cuando está disponible y lleva el decodificador pako para los demás navegadores.
 `preparar-lod.mjs` agrupa las exportaciones CAD por material y genera versiones de detalle
-y de distancia con Meshopt. El armador agrega ambos niveles para los siete avisos de mayor
-peso y las materas. Los avisos fuera del encuadre se descartan y los alejados visibles
+y de distancia con Meshopt. El nivel de distancia conserva las piezas de acero pequeñas.
+El armador agrega ambos niveles para los siete avisos de mayor peso y las materas. Los avisos fuera del encuadre se descartan y los alejados visibles
 usan la malla ligera. Los PNG de la carta solo se leen al armar para obtener los colores.
 El armador verifica los límites de 1,5 MB para el HDRI y 6 MB para el HTML.
 
@@ -190,3 +200,27 @@ Añade un aviso al carrito y toca cada filtro para comprobar que abre su fila. E
 **Todos**, desliza la fila en horizontal para llegar a los avisos de los extremos. Abre
 **Avisos de pared** y comprueba que el detalle del Flag oculta las flechas y el contador.
 Repite la apertura y el regreso desde escritorio a 1280 × 800 y 1920 × 1080 y revisa la consola.
+
+### Candado de imagen
+
+Antes de cada commit del showroom se corre `patron/comparar.mjs`. Si falla en un producto
+que no estaba en el encargo, no se entrega. El patrón incluye la calle y las fichas en
+su color por defecto y en Tulum Zink a 390 × 844. La comparación falla si cambia más del
+2 % de una vista. En Tulum Zink el candado también mide píxeles de cada malla CAD de
+lámina y tornillería con los materiales del visor, incluida la malla ligera si existe.
+Así se detectan errores en piezas pequeñas o tapadas por otras en la ficha.
+
+Desde esta carpeta, con las dependencias de la sección de armado instaladas, prepara
+Chromium y corre la comparación:
+
+```bash
+npx playwright install chromium
+node patron/comparar.mjs
+```
+
+En un entorno con Chromium ya instalado, puedes indicar su ruta con `SHOWROOM_CHROMIUM`.
+Para permitir un cambio del encargo, agrega `--cambio-esperado=ovalado-estandar` o repite el
+argumento por cada vista afectada. Usa `calle` para la vista general. Después de revisar
+las capturas, agrega `--actualizar` a ese mismo comando para guardar las referencias de las
+vistas indicadas y crear las capturas alternas faltantes. Las demás se siguen verificando.
+La comprobación de color por malla también debe pasar al actualizar las referencias.

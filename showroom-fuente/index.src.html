@@ -70,6 +70,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;padding:6px;justify-content:center;point
 .carrito-lista p{margin:2px 0;font-size:13px;color:var(--gris)}
 .carrito-lista button{background:none;border:0;min-height:44px;padding:6px;font-weight:700;text-decoration:underline}
 .carrito-resumen{border-top:1px solid #ddd;padding-top:14px;font:700 19px/1.25 var(--destacado)}
+.carrito-panel .anadir{text-decoration:none}
 .solo-lector{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 details{border-top:1px solid #0002;margin-top:11px;padding:10px 0 0}
 summary{cursor:pointer;font-weight:700}
@@ -299,6 +300,7 @@ summary{cursor:pointer;font-weight:700}
   <p class="nota" id="carrito-letras-obsoletas" hidden>Se retiró una selección anterior de letras magnéticas. Puedes agregar el paquete de 450 desde el Paso 2 en los avisos compatibles.</p>
   <ul class="carrito-lista" id="carrito-lista"></ul>
   <div class="carrito-resumen"><span>Total</span><strong id="carrito-total"></strong></div>
+  <a class="anadir" id="carrito-pagar" href="/carrito" hidden>Ir a pagar</a>
 </dialog>
 <p class="solo-lector" id="carrito-estado" role="status"></p>
 <div id="pines"></div>
@@ -391,6 +393,39 @@ summary{cursor:pointer;font-weight:700}
 <!-- SCRIPTS -->
 <script>
 const PRODUCTOS = /*PRODUCTOS*/{};
+const direccionInicial = new URL(location.href);
+const rutaProducto = /^(.*\/mundo)\/([^/]+)\/?$/.exec(direccionInicial.pathname);
+const consultaProducto = direccionInicial.searchParams.get('p');
+const fragmentoProducto = new URLSearchParams(direccionInicial.hash.slice(1)).get('p');
+const codigoInicial = rutaProducto ? decodificarCodigoRuta(rutaProducto[2]) : consultaProducto ?? fragmentoProducto;
+const formatoEnlace = rutaProducto ? 'ruta' : consultaProducto !== null ? 'consulta' : 'fragmento';
+
+function decodificarCodigoRuta(segmento) {
+  try {
+    return decodeURIComponent(segmento);
+  } catch {
+    return '';
+  }
+}
+
+function actualizarEnlaceProducto(codigo) {
+  const url = new URL(location.href);
+  if (rutaProducto) url.pathname = codigo ? rutaProducto[1] + '/' + encodeURIComponent(codigo) : rutaProducto[1];
+
+  if (codigo && formatoEnlace === 'consulta') url.searchParams.set('p', codigo);
+  else if (url.searchParams.has('p')) url.searchParams.delete('p');
+
+  const fragmento = new URLSearchParams(url.hash.slice(1));
+  if (codigo && formatoEnlace === 'fragmento') {
+    fragmento.set('p', codigo);
+    url.hash = fragmento.toString();
+  } else if (fragmento.has('p')) {
+    fragmento.delete('p');
+    url.hash = fragmento.toString();
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 const PALETA = /*PALETA*/[];
 const ROTULO_MUFFMENT = '/*ROTULO_MUFFMENT*/';
 const MASCOTA_MUFFMENT = 'data:image/svg+xml;base64,/*MASCOTA_MUFFMENT*/';
@@ -544,11 +579,15 @@ const COLOR_NIEBLA = new THREE.Color('#f9f7f2');
 scene.fog = new THREE.Fog(COLOR_NIEBLA, 45, 120);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 400);
 
-scene.add(new THREE.HemisphereLight(0xe6efff, 0xe1cdb8, 1.65));
-const sol = new THREE.DirectionalLight(0xffeedc, 2.9);
-scene.add(sol, sol.target);
+const hemisferica = new THREE.HemisphereLight(0xe6efff, 0xd2ba96, 0.87);
+const sol = new THREE.DirectionalLight(0xffead1, 2.25);
+const focoAviso = new THREE.SpotLight(0xfff1e3, 0, 2.9, 31 * RAD, 0.62, 2);
+const rellenoAviso = new THREE.SpotLight(0xe6efff, 0, 3.5, 37 * RAD, 0.72, 2);
+const CAPA_AVISO = 1;
+for (const luz of [hemisferica, sol, focoAviso, rellenoAviso]) luz.layers.enable(CAPA_AVISO);
+scene.add(hemisferica, sol, sol.target, focoAviso, focoAviso.target, rellenoAviso, rellenoAviso.target);
 const SOL_FILA = new THREE.Vector3(0.65, 1, 0.47).normalize();
-const SOL_DIR = new THREE.Vector3(0.82, 1, 0.63).normalize();
+const SOL_DIR = new THREE.Vector3(-0.65, 1, 0.47).normalize();
 
 const BLANCO = new THREE.Color('#fffcf6'), MURO = new THREE.Color('#f8f5ee'), VIDRIO = new THREE.Color('#a7adb0'),
       PISO = new THREE.Color('#f3f0e9'), VIA = new THREE.Color('#d6d4ce'), ANDEN = new THREE.Color('#e9e6de'), SOMBRA_V = new THREE.Color('#ccc8bd');
@@ -841,7 +880,7 @@ function pintarAviso(aviso, enDetalle) {
   pintura.emissive.copy(pintura.color);
   const acabados = enDetalle ? ACABADOS_DETALLE : ACABADOS;
   const [rugosidad, metal, capa, rugosidadCapa, brilloRasante] = acabados[color.acabado];
-  pintura.envMapIntensity = enDetalle ? 1.06 : 1.46;
+  pintura.envMapIntensity = enDetalle ? 1.30 : 1.46;
   pintura.roughness = rugosidad;
   pintura.metalness = metal;
   pintura.clearcoat = capa;
@@ -889,7 +928,7 @@ const sombraTex = textura(ctx => {
 });
 const planoContacto = new THREE.PlaneGeometry(1, 1);
 const materialContacto = new THREE.MeshBasicMaterial({
-  map: sombraTex, transparent: true, opacity: 0.53, depthWrite: false,
+  map: sombraTex, transparent: true, opacity: 0.64, depthWrite: false,
 });
 function sombra(x, y, z, ancho, fondo) {
   const m = new THREE.Mesh(planoContacto, materialContacto);
@@ -899,7 +938,7 @@ function sombra(x, y, z, ancho, fondo) {
   return m;
 }
 const sombraSuave = materialContacto.clone();
-sombraSuave.opacity = 0.27;
+sombraSuave.opacity = 0.40;
 const sombraColumna = sombra(ubicacionColumna.x, ANDEN_Y + 0.002, ubicacionColumna.z, 1.55, 1.55);
 scene.add(sombraColumna);
 const sombrasMesas = new THREE.InstancedMesh(planoContacto, materialContacto, IDS_MESA.length);
@@ -909,8 +948,8 @@ const giroContacto = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1
 const normalContacto = new THREE.Vector3();
 function situarContacto(aviso) {
   const { sombra: malla, raiz, tam, ubicacion } = aviso;
-  const ancho = Math.max(0.36, tam.x * 1.25);
-  const fondo = Math.max(0.30, tam.z * 1.25);
+  const ancho = Math.max(0.36, tam.x * 1.46);
+  const fondo = Math.max(0.30, tam.z * 1.50);
   if (ubicacion.techo) {
     malla.position.set(raiz.position.x, alero.altura - 0.003, raiz.position.z);
     malla.rotation.set(Math.PI / 2, 0, 0);
@@ -1097,15 +1136,23 @@ function agruparModelo(modelo, pintura, ligero) {
     g.setIndex(new THREE.BufferAttribute(indices, 1));
     g.applyMatrix4(o.matrixWorld);
     if (!porMaterial.has(o.material)) porMaterial.set(o.material, []);
-    porMaterial.get(o.material).push(g);
+    porMaterial.get(o.material).push({ geometria: g, etiqueta: o.userData.etiquetaCAD });
   });
   modelo.clear();
-  for (const [material, geometrias] of porMaterial) {
-    const unida = THREE.BufferGeometryUtils.mergeBufferGeometries(geometrias);
+  for (const [material, piezas] of porMaterial) {
+    const unida = THREE.BufferGeometryUtils.mergeBufferGeometries(piezas.map(pieza => pieza.geometria));
     const geometria = material === pintura && !ligero ? suavizarCantos(unida) : unida;
     if (geometria !== unida) unida.dispose();
     const malla = new THREE.Mesh(geometria, material);
-      clicables.push(malla);
+    // Conserva los rangos de las mallas CAD al agrupar el dibujo por material.
+    let inicio = 0;
+    malla.userData.piezasCAD = piezas.map(({ geometria, etiqueta }) => {
+      const cantidad = geometria.index.count;
+      const rango = { etiqueta, inicio, cantidad };
+      inicio += cantidad;
+      return rango;
+    });
+    clicables.push(malla);
     modelo.add(malla);
   }
 }
@@ -1118,9 +1165,11 @@ const rellenoPintura = {
   'ovalado-estandar': 1.65,
   'plegable-mediano': 0.15,
 };
-const herraje = new THREE.MeshPhysicalMaterial({
-  color: 0xe0e4ec, roughness: 0.25, metalness: 1, envMapIntensity: 1.85,
-  clearcoat: 0.24, clearcoatRoughness: 0.24,
+const herraje = new THREE.MeshStandardMaterial({
+  name: 'Acero inoxidable',
+  color: 0xdce2e8, roughness: 0.18, metalness: 0.96,
+  envMap: estudioCalle, envMapIntensity: 2,
+  emissive: 0x848b93, emissiveIntensity: 0.06,
 });
 const plastico = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.57 });
 const acrilico = new THREE.MeshPhysicalMaterial({ color: 0xf2f2f0, roughness: 0.18, clearcoat: 0.8 });
@@ -1140,10 +1189,8 @@ acrilicoClaro.onBeforeCompile = shader => {
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += vec3(0.24, 0.41, 0.50) * canto;`);
 };
-const tableroArco = new THREE.MeshStandardMaterial({
-  color: new THREE.Color(0x303234).convertSRGBToLinear(),
-  roughness: 0.85,
-});
+const arandela = new THREE.MeshStandardMaterial({ color: 0x383a3d, roughness: 0.48 });
+const imanNeodimio = new THREE.MeshStandardMaterial({ color: 0x343940, roughness: 0.42 });
 const vinilo = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.39 });
 
 // Cotas en mm respecto al centro de cada STEP, con Y arriba como en el GLB.
@@ -1261,8 +1308,14 @@ async function cargarModelo(aviso, ligero = false) {
     const segundaCara = [];
     copia.traverse(o => {
       if (!o.isMesh) return;
+      const etiquetaMaterial = o.material?.name;
+      o.userData.etiquetaCAD = etiquetaMaterial && etiquetaMaterial !== 'material' ? etiquetaMaterial : o.name;
       const nombre = [o.name, o.parent?.name, o.material?.name].join(' ');
-      if (/pl[aá]st[ií]c|tap[oó]n|nylon/i.test(nombre)) {
+      if (o.material?.name === 'herraje' || /tornillo|tuerca|remach(?:e|able)/i.test(nombre)) {
+        o.material = herraje;
+      } else if (o.material?.name === 'arandela') {
+        o.material = arandela;
+      } else if (/pl[aá]st[ií]c|tap[oó]n|nylon/i.test(nombre)) {
         o.material = plastico;
       } else if (/acr[ií]lico/i.test(nombre)) {
         o.material = id === '5411-2' ? acrilicoClaro : acrilico;
@@ -1278,18 +1331,12 @@ async function cargarModelo(aviso, ligero = false) {
         }
       } else if (/madera|roble/i.test(nombre)) {
         o.material = materialMadera;
-      } else if (/espejo/i.test(nombre) && id === '5437') {
-        o.material = tableroArco;
+      } else if (/imanes_neodimio/i.test(nombre)) {
+        o.material = imanNeodimio;
       } else if (/vinilo/i.test(nombre)) {
         o.material = vinilo;
-      } else if (id === 'plegable' && /seguro_49111/i.test(nombre)) {
-        o.material = pintura;
-      } else if (id === 'doble' && /separador[ _]inferior[ _]c14/i.test(nombre)) {
-        o.material = pintura;
       } else {
-        const patron = p.cargaDiferida ? /tornillo|tuerca|arandela|remachable|herraje|inox/i
-          : /tornillo|tuerca|arandela|remachable|separador|(?:^| )acero(?: |$)|^A-0[12]_\d+\b/i;
-        o.material = patron.test(nombre) ? herraje : pintura;
+        o.material = pintura;
       }
     });
     for (const [padre, cara] of segundaCara) padre.add(cara);
@@ -1451,6 +1498,60 @@ function disponerAviso(aviso) {
 
 const FOV_DETALLE = 43;
 const camDetalle = new THREE.PerspectiveCamera(FOV_DETALLE, 1, 0.025, 80);
+// El entorno se rasteriza a un píxel por CSS px. Su profundidad sigue
+// ocultando el producto detrás del mobiliario al dibujarlo a hasta 2×.
+const fondoFicha = renderer.capabilities.isWebGL2 ? new THREE.WebGLMultisampleRenderTarget(1, 1) : null;
+const escenaFondoFicha = new THREE.Scene();
+const camaraFondoFicha = new THREE.Camera();
+if (fondoFicha) {
+  fondoFicha.samples = 2;
+  fondoFicha.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { imagen: { value: fondoFicha.texture }, profundidad: { value: fondoFicha.depthTexture } },
+    depthFunc: THREE.AlwaysDepth, toneMapped: false,
+    vertexShader: `
+      varying vec2 coordenada;
+      void main() {
+        coordenada = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec2 coordenada;
+      uniform sampler2D imagen, profundidad;
+      void main() {
+        gl_FragColor = texture2D(imagen, coordenada);
+        gl_FragDepth = texture2D(profundidad, coordenada).x;
+        #include <encodings_fragment>
+      }`,
+  }));
+  panel.frustumCulled = false;
+  escenaFondoFicha.add(panel);
+}
+function dibujarFichaAlta(camara, aviso) {
+  fondoFicha.setSize(canvas.clientWidth, canvas.clientHeight);
+  const mascaraOriginal = camara.layers.mask;
+  const autoClear = renderer.autoClear;
+  const fondoOriginal = scene.background;
+  aviso.raiz.visible = false;
+  renderer.setRenderTarget(fondoFicha);
+  renderer.render(scene, camara);
+  renderer.setRenderTarget(null);
+  renderer.render(escenaFondoFicha, camaraFondoFicha);
+  aviso.raiz.visible = true;
+
+  aviso.raiz.traverse(objeto => objeto.layers.enable(CAPA_AVISO));
+  try {
+    scene.background = null;
+    renderer.autoClear = false;
+    camara.layers.set(CAPA_AVISO);
+    renderer.render(scene, camara);
+  } finally {
+    aviso.raiz.traverse(objeto => objeto.layers.disable(CAPA_AVISO));
+    camara.layers.mask = mascaraOriginal;
+    renderer.autoClear = autoClear;
+    scene.background = fondoOriginal;
+  }
+}
 const lente = renderer.capabilities.isWebGL2 ? new THREE.WebGLMultisampleRenderTarget(1, 1) : null;
 const escenaLente = new THREE.Scene();
 const camaraLente = new THREE.Camera();
@@ -1697,11 +1798,33 @@ function actualizarSeccion() {
       : Math.abs(parada(seleccion) - parada(aviso)) < 3.1);
     aviso.visibleSeccion = aviso.raiz.visible = Boolean(aviso.cargado || aviso.ligero) &&
       (!filtro || aviso.tipo === filtro) && (!diferido || cercano || aviso === seleccion);
-    const relleno = aviso.id === 'topshelf' ? 0.26 : detalle?.aviso === aviso ? 0.40 : 0.44;
-    aviso.pintura.emissiveIntensity = (rellenoPintura[aviso.id] ?? 0) * 0.40 + relleno;
+    aviso.pintura.emissiveIntensity = detalle?.aviso === aviso ? 0 : (rellenoPintura[aviso.id] ?? 0) * 0.42 + 0.27;
     aviso.pinturaLigera.emissiveIntensity = aviso.pintura.emissiveIntensity;
   }
-  sol.position.copy(sol.target.position).addScaledVector(detalle && !escritorio.matches ? SOL_DIR : SOL_FILA, 45);
+  const enFicha = Boolean(detalle);
+  const azimutSolar = enFicha && !escritorio.matches ? SOL_DIR : SOL_FILA;
+  sol.position.copy(sol.target.position).addScaledVector(azimutSolar, 45);
+  hemisferica.intensity = enFicha ? 0.87 : 1.65;
+  sol.intensity = enFicha ? 2.25 : 2.9;
+  focoAviso.visible = rellenoAviso.visible = enFicha;
+  if (!enFicha || !seleccion) return;
+  const azimut = seleccion.id === 'menu-display' ? -seleccion.ubicacion.lado * Math.PI / 2
+    : seleccion.id === 'flag-pared' ? -seleccion.ubicacion.lado * 29 * RAD
+    : seleccion.id === 'topshelf' ? 122 * RAD : anguloInicial(seleccion);
+  const giro = escritorio.matches ? azimut + 28 * RAD : azimut;
+  focoAviso.position.set(1.46 * Math.sin(giro), escritorio.matches ? 0.96 : 0.42, 1.46 * Math.cos(giro))
+    .add(seleccion.centroMundo);
+  focoAviso.target.position.copy(seleccion.centroMundo);
+  focoAviso.target.position.x += Math.cos(giro) * seleccion.tam.x * 0.18;
+  focoAviso.target.position.z -= Math.sin(giro) * seleccion.tam.x * 0.18;
+  focoAviso.target.updateMatrixWorld();
+  focoAviso.intensity = escritorio.matches ? 4.52 : 6.5;
+  rellenoAviso.position.set(Math.sin(giro + 0.70), 0.68, Math.cos(giro + 0.70))
+    .add(seleccion.centroMundo);
+  rellenoAviso.target.position.copy(seleccion.centroMundo);
+  rellenoAviso.target.position.y += seleccion.tam.y * 0.20;
+  rellenoAviso.target.updateMatrixWorld();
+  rellenoAviso.intensity = escritorio.matches ? 2.4 : 3.2;
 }
 function columnaCercana(seleccion) {
   return Math.abs(seleccion.centroMundo.z - ubicacionColumna.z) < 3.1;
@@ -1901,7 +2024,10 @@ function deslizarFilaConTecla(sentido) {
   const seleccion = avisosDeSeccion();
   const indice = seleccion.indexOf(movimientoFila?.destino ?? avisoCentral);
   const vecino = seleccion[indice + sentido];
-  if (vecino) fijarCentroFila(vecino);
+  if (vecino) {
+    fijarCentroFila(vecino);
+    actualizarEnlaceProducto(vecino.id);
+  }
 }
 function mostrarSeccion() {
   if (!avisos.length) return;
@@ -1909,6 +2035,7 @@ function mostrarSeccion() {
   $('carga').hidden = true;
   const desde = leerPose(detalle ? camDetalle : camera);
   if (detalle) cerrarFicha();
+  actualizarEnlaceProducto();
   movimientoFila = orbitaFila = null;
   avisoCentral = centroFila === null ? avisosDeSeccion()[0] : avisoMasCercano();
   centroFila = parada(avisoCentral);
@@ -1991,6 +2118,7 @@ function crearBotonMiniatura(aviso) {
   boton.setAttribute('aria-pressed', 'false');
   boton.onclick = () => {
     if (aviso !== (movimientoFila?.destino ?? avisoCentral)) fijarCentroFila(aviso);
+    actualizarEnlaceProducto(aviso.id);
   };
   boton.addEventListener('pointerenter', evento => {
     if (evento.pointerType !== 'mouse') return;
@@ -2111,8 +2239,10 @@ let restaurarResolucion = 0;
 let camaraEnMovimiento = false;
 const tamanoRender = new THREE.Vector2();
 function ajustarResolucion(w = canvas.clientWidth, h = canvas.clientHeight) {
-  const maxima = Math.min(escritorio.matches ? 2 : 1.5, devicePixelRatio);
-  const escala = !escritorio.matches && camaraEnMovimiento ? Math.min(1, maxima) : maxima;
+  const alta = detalle?.aviso.cargado && !escritorio.matches && fondoFicha && !camaraEnMovimiento;
+  const maxima = alta ? 2 : 1.5;
+  const duranteGesto = detalle ? 0.80 : 1;
+  const escala = Math.min(devicePixelRatio, !escritorio.matches && camaraEnMovimiento ? duranteGesto : maxima);
   if (renderer.getPixelRatio() !== escala) renderer.setPixelRatio(escala);
   renderer.getSize(tamanoRender);
   if (tamanoRender.x !== w || tamanoRender.y !== h) renderer.setSize(w, h, false);
@@ -2230,6 +2360,7 @@ function abrir(aviso, inmediata = false) {
   const desde = leerPose(veniaDeFicha ? camDetalle : camera);
   transicion = null;
   mostrarFicha(aviso);
+  actualizarEnlaceProducto(aviso.id);
   detalle.abiertaDesde = performance.now();
   if (!veniaDeFicha && !inmediata) $('volver').focus({ preventScroll: true });
   const orbita = esColumna(aviso) && (esColumna(anterior) || !anterior && esColumna(avisoCentral));
@@ -2524,19 +2655,12 @@ function tarifaDeFormato(producto, formato) {
   return tarifaInformacion[producto.informacion.tamano][columna];
 }
 
-function valorSupuesto(producto, formato) {
-  const tamano = producto.informacion.tamano;
-  return (formato === 'adhesivo' && tamano === 'mesa')
-    || (formato === 'lamina' && ['mesa', 'pared-pequeno'].includes(tamano))
-    || (formato === 'relieve' && ['pared-pequeno', 'piso-grande', 'pared-grande'].includes(tamano));
-}
-
 const descripcionFormato = {
-  impresa: ['Una impresión por cara.', 'La hoja impresa se inserta entre las dos láminas de acrílico.'],
+  impresa: ['Una impresión por cara.', 'La hoja impresa se inserta entre las dos placas de acrílico.'],
   adhesivo: ['Tu información como un sticker: fija y duradera.', 'El diseño se pega al aviso y queda fijo.'],
   lamina: ['Un imán gigante impreso a color que se pega al aviso. Ten varios y cámbialos cuando quieras.', 'Tu gráfica a color se pega como un imán. Retírala y pon otra cuando quieras.'],
   letras: ['Arma y actualiza tus propios mensajes. Ideal para menús y precios.', 'Cambia el menú o los precios con letras imantadas de 25 mm.'],
-  relieve: ['Letras metálicas en acero galvanizado, con volumen, en el color que elijas.', 'Letras metálicas en acero galvanizado, con un relieve de 2 mm que resalta sobre tu aviso.'],
+  relieve: ['Letras en lámina galvanizada o inoxidable, con volumen, en el color que elijas.', 'Letras en lámina galvanizada o inoxidable, con un relieve de 2 mm que resalta sobre tu aviso.'],
 };
 
 const iconoInfo = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.1"/></svg>';
@@ -2661,7 +2785,7 @@ function dibujarOpcionesInformacion(tablero, seleccion) {
   const producto = PRODUCTOS[detalle.aviso.id];
   const filas = [];
   const actualizarFilas = () => {
-    for (const { formato, nombre, valor, anadir, selector, contador, mas, maximo, supuesto, selectorColor } of filas) {
+    for (const { formato, nombre, valor, anadir, selector, contador, mas, maximo, selectorColor } of filas) {
       const limite = cantidadPorFormato(formato, producto);
       const cantidad = seleccion.informacion[formato] ?? 0;
       const anadido = cantidad > 0;
@@ -2670,11 +2794,6 @@ function dibujarOpcionesInformacion(tablero, seleccion) {
         ? nombrePaqueteLetras + ' · ' + formatearValor(unitario)
         : 'Valor ' + formatearValor(unitario) + (formato === 'impresa' ? ' por impresión'
           : formato === 'lamina' ? ' por lámina' : ' por cara');
-      if (supuesto) {
-        const marca = document.createElement('sup');
-        marca.textContent = '*';
-        valor.append(marca);
-      }
       contador.textContent = cantidad;
       contador.setAttribute('aria-label', formato === 'letras'
         ? etiquetaCantidad(cantidad, 'paquete', 'paquetes')
@@ -2811,18 +2930,11 @@ function dibujarOpcionesInformacion(tablero, seleccion) {
       fila.append(selectorColor);
     }
 
-    const supuesto = valorSupuesto(producto, formato);
-    filas.push({ formato, nombre, valor, anadir, selector, contador, mas, maximo, supuesto, selectorColor });
+    filas.push({ formato, nombre, valor, anadir, selector, contador, mas, maximo, selectorColor });
     elementos.push(fila);
   }
   const opciones = document.createElement('div');
   opciones.append(...elementos);
-  if (filas.some(fila => fila.supuesto)) {
-    const nota = document.createElement('p');
-    nota.className = 'info-nota';
-    nota.textContent = '* Valor supuesto.';
-    opciones.append(nota);
-  }
   actualizarFilas();
   return opciones;
 }
@@ -3918,6 +4030,7 @@ function dibujarCarrito() {
   });
   $('carrito-lista').replaceChildren(...lista);
   $('carrito-letras-obsoletas').hidden = !letrasObsoletas;
+  $('carrito-pagar').hidden = carrito.length === porCotizar;
   $('carrito-total').textContent = porCotizar && !total ? 'Por cotizar'
     : formatearValor(total) + (porCotizar ? ` + ${porCotizar} por cotizar` : '');
 }
@@ -4441,13 +4554,17 @@ function dibujarEscena(camara) {
       (junto && caraColumnaVisible(aviso, camara) && frustumAvisos.intersectsSphere(volumenAviso)));
     aviso.raiz.visible = aviso.sombra.visible = visible;
     if (!visible) continue;
-    const cerca = aviso === seleccion || (!camaraEnMovimiento && nivelCercano(aviso, seleccion));
+    const cerca = aviso === seleccion || (!detalle && !camaraEnMovimiento && nivelCercano(aviso, seleccion));
     aviso.modelo.visible = aviso.cargado && (cerca || !aviso.ligero);
     if (aviso.ligero) aviso.ligero.visible = !aviso.modelo.visible;
     if (aviso.tornillos) aviso.tornillos.visible = cerca;
     if (aviso.contactoPatas) aviso.contactoPatas.visible = aviso.modelo.visible && !camaraEnMovimiento;
   }
-  renderer.render(scene, camara);
+  if (detalle?.aviso.cargado && !escritorio.matches && fondoFicha && renderer.getPixelRatio() > 1.5) {
+    dibujarFichaAlta(camara, detalle.aviso);
+  } else {
+    renderer.render(scene, camara);
+  }
 }
 const suave = k => k * k * (3 - 2 * k);
 function cuadro(t) {
@@ -4456,7 +4573,10 @@ function cuadro(t) {
   try {
     moverLamina(t);
     const animandoCamara = Boolean(transicion || inicioPanorama || movimientoFila || orbitaFila?.inicio != null);
-    cambiarResolucionPorMovimiento(animandoCamara || Boolean(orbitaFila) || restaurarResolucion !== 0);
+    const arrastrandoFicha = detalle && (arrastre?.activo || pellizco) && punteros.size > 0;
+    const moviendo = animandoCamara || Boolean(orbitaFila || arrastrandoFicha) || restaurarResolucion !== 0;
+    if (camaraEnMovimiento !== moviendo) cambiarResolucionPorMovimiento(moviendo);
+    else ajustarResolucion();
     if (!medidorFPS.hidden) {
       renderer.info.autoReset = false;
       renderer.info.reset();
@@ -4514,10 +4634,13 @@ function dibujarCuadro(t) {
 medir();
 armarAvisos().then(() => {
   disponerAvisos();
-  fijarCentroFila(avisosDeSeccion()[0], true);
+  const avisoInicial = avisos.find(aviso => aviso.id === codigoInicial);
+  fijarCentroFila(avisoInicial ?? avisosDeSeccion()[0], true);
   $('carga').hidden = true;
   if (carritoPanel.open) carrito.forEach(programarMiniatura);
   escenaLista = true;
+  if (avisoInicial) abrir(avisoInicial, true);
+  else if (codigoInicial !== null) actualizarEnlaceProducto();
   solicitarCuadro();
 }).catch(err => {
   console.error(err);

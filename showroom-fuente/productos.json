@@ -4,18 +4,18 @@
     "nombre": "Plegable Grande",
     "valor": 780000,
     "notaValor": "Valor por unidad. No incluye el arte.",
-    "descripcion": "Aviso de piso en A, todo en lámina cortada a láser y doblada, sin soldadura. Se pliega para guardarlo y la lámina del arte cuelga de dos ganchos.",
+    "descripcion": "Aviso de piso en A, todo en lámina galvanizada o inoxidable cortada a láser y doblada, sin soldadura. Se pliega para guardarlo y la lámina del arte cuelga de dos ganchos.",
     "medidas": [
       ["Armado", "93 × 70 × 50 cm (alto × ancho × fondo)"],
       ["Área de arte", "60 × 80 cm por cara"],
       ["Caras", "2"]
     ],
     "materiales": [
-      ["Estructura", "Acero galvanizado de 1/8\""],
-      ["Tablero", "Lámina de 2 mm"],
+      ["Estructura", "Lámina galvanizada o inoxidable de 1/8\""],
+      ["Tablero", "Lámina galvanizada o inoxidable de 2 mm"],
       ["Acabado", "Pintura electrostática"],
       ["Tornillería", "Tornillos inox button y tuercas de seguridad"],
-      ["Seguro", "Lámina de bloqueo con fijación lateral"]
+      ["Seguro", "Lámina galvanizada o inoxidable de bloqueo con fijación lateral"]
     ],
     "arte": [
       "Vinilo impreso por cara",
@@ -36,7 +36,7 @@
     "nombre": "Top Shelf",
     "valor": 725000,
     "notaValor": "Valor por unidad. No incluye el arte.",
-    "descripcion": "Aviso de piso con repisa arriba para exhibir producto. Lámina doblada y atornillada, sin soldadura, con un tablero adelante y otro atrás.",
+    "descripcion": "Aviso de piso con repisa arriba para exhibir producto. Lámina galvanizada o inoxidable doblada y atornillada, sin soldadura, con un tablero adelante y otro atrás.",
     "medidas": [
       ["Armado", "66,5 × 48 × 53 cm (alto × ancho × fondo)"],
       ["Área de arte", "45 × 47,7 cm por tablero"],
@@ -44,7 +44,7 @@
       ["Caras", "2"]
     ],
     "materiales": [
-      ["Estructura", "Lámina cold rolled calibre 14 (1,9 mm)"],
+      ["Estructura", "Lámina galvanizada o inoxidable calibre 14 (1,9 mm)"],
       ["Acabado", "Pintura electrostática"],
       ["Tornillería", "Tornillería en acero inoxidable"]
     ],
@@ -75,9 +75,9 @@
       ["Tablero pequeño", "46 × 30 cm"]
     ],
     "materiales": [
-      ["Parales y base", "Lámina cold rolled calibre 18 (1,2 mm)"],
-      ["Horizontales", "Lámina cold rolled calibre 14 (1,9 mm)"],
-      ["Tableros", "Lámina galvanizada calibre 16"],
+      ["Parales y base", "Lámina galvanizada o inoxidable calibre 18 (1,2 mm)"],
+      ["Horizontales", "Lámina galvanizada o inoxidable calibre 14 (1,9 mm)"],
+      ["Tableros", "Lámina galvanizada o inoxidable calibre 16"],
       ["Acabado", "Pintura electrostática"],
       ["Tornillería", "Tornillos inox button y tuercas inox de seguridad"]
     ],
@@ -104,8 +104,8 @@
       ["Fondo del soporte", "20 cm desde la pared"]
     ],
     "materiales": [
-      ["Soporte", "Lámina de acero galvanizado de 3/16″, cortada a láser y doblada"],
-      ["Tablero", "Lámina de acero galvanizado calibre 16"],
+      ["Soporte", "Lámina galvanizada o inoxidable de 3/16″, cortada a láser y doblada"],
+      ["Tablero", "Lámina galvanizada o inoxidable calibre 16"],
       ["Acabado", "Pintura electrostática"]
     ],
     "arte": [
@@ -123,14 +123,14 @@
   "ovalado-grande": {
     "informacion": {"tamano": "piso-grande", "caras": 2},
     "nombre": "Aviso Ovalado Grande",
-    "descripcion": "Aviso ovalado de piso con dos caras y base de lámina doblada, ensambladas con tornillos inox button.",
+    "descripcion": "Aviso ovalado de piso con dos caras y base de lámina galvanizada o inoxidable doblada, ensambladas con tornillos inox button.",
     "medidas": [
       ["Armado", "140 × 64 × 48 cm (alto × ancho × fondo)"],
       ["Área de arte", "125 × 50 cm por cara"]
     ],
     "materiales": [
-      ["Caras y plato", "Lámina galvanizada de 2,66 mm"],
-      ["Refuerzos", "Lámina cold rolled calibre 14"],
+      ["Caras y plato", "Lámina galvanizada o inoxidable de 2,66 mm"],
+      ["Refuerzos", "Lámina galvanizada o inoxidable calibre 14"],
       ["Tornillería", "Tornillo inox button M6 X 16 y tuerca inox de seguridad M6"],
       ["Acabado", "Pintura electrostática"]
     ],
@@ -150,14 +150,14 @@
   "ovalado-estandar": {
     "informacion": {"tamano": "piso-grande", "caras": 2},
     "nombre": "Aviso ovalado",
-    "descripcion": "Aviso ovalado de piso con dos caras, base de lámina doblada y huella compacta.",
+    "descripcion": "Aviso ovalado de piso con dos caras, base de lámina galvanizada o inoxidable doblada y huella compacta.",
     "medidas": [
       ["Armado", "99,1 × 57 × 30 cm (alto × ancho × fondo)"],
       ["Área de arte", "85 × 56,7 cm por cara"]
     ],
     "materiales": [
-      ["Caras y plato", "Lámina galvanizada de 2,66 mm"],
-      ["Refuerzos", "Lámina cold rolled calibre 14"],
+      ["Caras y plato", "Lámina galvanizada o inoxidable de 2,66 mm"],
+      ["Refuerzos", "Lámina galvanizada o inoxidable calibre 14"],
       ["Tornillería", "Tornillo inox button M6 X 16 y tuerca inox de seguridad M6"],
       ["Acabado", "Pintura electrostática"]
     ],
@@ -177,15 +177,15 @@
     "informacion": {"tamano": "piso-mediano", "caras": 2},
     "nombre": "Plegable Mediano",
     "valor": 620000,
-    "descripcion": "Aviso de piso en A, con estructura de lámina galvanizada cortada a láser y doblada. Se pliega para guardarlo y el tablero cuelga de dos ganchos.",
+    "descripcion": "Aviso de piso en A, con estructura de lámina galvanizada o inoxidable cortada a láser y doblada. Se pliega para guardarlo y el tablero cuelga de dos ganchos.",
     "medidas": [
       ["Armado", "75,4 × 61,7 × 31,9 cm (alto × ancho × fondo)"],
       ["Área de arte", "46 × 46 cm por cara"],
       ["Caras", "2"]
     ],
     "materiales": [
-      ["Estructura", "Acero galvanizado de 1/8″"],
-      ["Tablero", "Lámina de 1,56 mm"],
+      ["Estructura", "Lámina galvanizada o inoxidable de 1/8″"],
+      ["Tablero", "Lámina galvanizada o inoxidable de 1,56 mm"],
       ["Acabado", "Pintura electrostática"],
       ["Tornillería", "Tornillos inox button y tuercas de seguridad"]
     ],
@@ -203,15 +203,15 @@
   "flag-pared": {
     "informacion": {"tamano": "pared-mediano", "caras": 2},
     "nombre": "Aviso Flag",
-    "descripcion": "Aviso colgante de pared con brazo de acero doblado y un tablero visible por sus dos caras.",
+    "descripcion": "Aviso colgante de pared con brazo de lámina galvanizada o inoxidable doblada y un tablero visible por sus dos caras.",
     "medidas": [
       ["Tablero", "50 × 50 cm"],
       ["Área de arte", "46 × 46 cm por cara"],
       ["Caras", "2"]
     ],
     "materiales": [
-      ["Brazo", "Lámina de acero doblada"],
-      ["Tablero", "Lámina de acero"],
+      ["Brazo", "Lámina galvanizada o inoxidable doblada"],
+      ["Tablero", "Lámina galvanizada o inoxidable"],
       ["Acabado", "Pintura electrostática"]
     ],
     "arte": [
@@ -233,7 +233,7 @@
     "valor": 100000,
     "descripcion": "Rectángulo horizontal con pestaña doblada a 90°.",
     "medidas": [["Cara", "44,1 × 14,5 cm; desarrollo de 46,9 × 14,5 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado calibre 14"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable calibre 14"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "coralino",
@@ -250,9 +250,9 @@
     "informacion": {"tamano": "pared-pequeno", "caras": 1},
     "nombre": "Aviso de Pared Cuad",
     "valor": 110000,
-    "descripcion": "Cuadrado de lámina para fijar con chazos y tornillos inox.",
+    "descripcion": "Cuadrado de lámina galvanizada o inoxidable para fijar con chazos y tornillos inox.",
     "medidas": [["Cara", "30 × 30 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado calibre 14"], ["Acabado", "Pintura electrostática"], ["Fijación", "Chazos y tornillos inox"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable calibre 14"], ["Acabado", "Pintura electrostática"], ["Fijación", "Chazos y tornillos inox"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "amarillo-fr",
@@ -269,9 +269,9 @@
     "informacion": {"tamano": "pared-pequeno", "caras": 1},
     "nombre": "Aviso de Pared Cuad Grande 50×50",
     "valor": 150000,
-    "descripcion": "Cuadrado de lámina de 50 centímetros por lado.",
+    "descripcion": "Cuadrado de lámina galvanizada o inoxidable de 50 centímetros por lado.",
     "medidas": [["Cara", "50 × 50 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado calibre 14"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable calibre 14"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "lila",
@@ -290,7 +290,7 @@
     "valor": 90000,
     "descripcion": "Aviso con silueta de media luna.",
     "medidas": [["Cara", "30 × 20 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "turquesa",
@@ -309,7 +309,7 @@
     "valor": 170000,
     "descripcion": "Aviso de media luna en formato grande.",
     "medidas": [["Cara", "60 × 40 cm según STEP; 50 × 32 cm en catálogo"]],
-    "materiales": [["Lámina", "Acero galvanizado"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "verde-oliva",
@@ -328,7 +328,7 @@
     "valor": 100000,
     "descripcion": "Aviso ovalado horizontal para instalación en muro.",
     "medidas": [["Cara", "45,3 × 15 cm según STEP"]],
-    "materiales": [["Lámina", "Acero galvanizado"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "verde-tahiti",
@@ -347,7 +347,7 @@
     "valor": 110000,
     "descripcion": "Flecha metálica para señalización.",
     "medidas": [["Cara", "43,1 × 22,9 cm según STEP"]],
-    "materiales": [["Lámina", "Acero galvanizado"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "coralino",
@@ -358,15 +358,15 @@
     "modelos": ["5418"],
     "cargaDiferida": true,
     "tamanoModelo": [0.431, 0.229, 0.03],
-    "notaValor": "Valor supuesto por unidad. El arte se cotiza aparte."
+    "notaValor": "Valor por unidad. El arte se cotiza aparte."
   },
   "5425": {
     "informacion": {"tamano": "pared-pequeno", "caras": 1},
     "nombre": "Aviso de Pared Redondo 50",
     "valor": 220000,
-    "descripcion": "Tablero circular de lámina.",
+    "descripcion": "Tablero circular de lámina galvanizada o inoxidable.",
     "medidas": [["Cara", "Ø 50 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado calibre 14"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable calibre 14"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "celeste",
@@ -383,9 +383,9 @@
     "informacion": {"tamano": "pared-pequeno", "caras": 1},
     "nombre": "Aviso de Pared Redondo 40",
     "valor": 190000,
-    "descripcion": "Tablero circular compacto de lámina.",
+    "descripcion": "Tablero circular compacto de lámina galvanizada o inoxidable.",
     "medidas": [["Cara", "Ø 40 cm"]],
-    "materiales": [["Lámina", "Acero galvanizado calibre 14"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Lámina", "Lámina galvanizada o inoxidable calibre 14"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "lila",
@@ -399,7 +399,7 @@
     "notaValor": "Valor por unidad. El arte se cotiza aparte."
   },
   "5427": {
-    "informacion": {"tamano": "pared-pequeno", "caras": 1, "formatos": ["adhesivo", "lamina", "relieve"]},
+    "informacion": {"tamano": "pared-pequeno", "caras": 1, "formatos": ["adhesivo", "relieve"]},
     "nombre": "Aviso de Pared Cuadrado Paralelo",
     "valor": 130000,
     "descripcion": "Aviso cuadrado de aluminio para pared.",
@@ -423,7 +423,7 @@
     "valor": null,
     "descripcion": "Disco vertical con fijación al techo y dos tornillos inox.",
     "medidas": [["Disco", "Ø 50 cm; conjunto de 55,1 × 50 × 5 cm"]],
-    "materiales": [["Estructura", "Lámina metálica"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Estructura", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "pared",
     "color": "turquesa",
@@ -439,10 +439,10 @@
     "informacion": {"tamano": "mesa", "caras": 2, "formatos": ["impresa"], "precioImpresion": 14900},
     "nombre": "Hablador de Mesa CLEAR (acrílico)",
     "valor": 70000,
-    "descripcion": "Hablador transparente para insertar información entre las dos láminas.",
+    "descripcion": "Hablador transparente para insertar información entre las dos placas de acrílico.",
     "medidas": [["Formato", "18 × 12 cm"]],
-    "materiales": [["Caras", "Dos láminas de acrílico"], ["Base", "Madera de roble con refuerzo metálico"]],
-    "arte": ["Información impresa entre las dos láminas: $14.900 por impresión"],
+    "materiales": [["Caras", "Dos placas de acrílico"], ["Base", "Madera de roble con refuerzo metálico"]],
+    "arte": ["Información impresa entre las dos placas de acrílico: $14.900 por impresión"],
     "tipo": "mesa",
     "color": "turquesa",
     "ubicacion": {"lado": -1, "distancia": 12},
@@ -459,7 +459,7 @@
     "valor": 35000,
     "descripcion": "Hablador metálico de mesa con dos caras inclinadas.",
     "medidas": [["Cara", "12 × 10 cm"]],
-    "materiales": [["Estructura", "Acero galvanizado doblado en A"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Estructura", "Lámina galvanizada o inoxidable doblada en A"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "mesa",
     "color": "coralino",
@@ -476,7 +476,7 @@
     "valor": 90000,
     "descripcion": "Hablador rectangular para gráficas de tamaño carta.",
     "medidas": [["Formato", "Carta, 21,6 × 27,9 cm"]],
-    "materiales": [["Tablero", "Lámina cold rolled"], ["Base", "Madera con imanes"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Tablero", "Lámina galvanizada o inoxidable"], ["Base", "Madera con imanes"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "mesa",
     "color": "verde-tahiti",
@@ -493,7 +493,7 @@
     "valor": 80000,
     "descripcion": "Hablador rectangular de mesa con ocho imanes de neodimio en su base de roble.",
     "medidas": [["Formato", "18 × 12 cm"]],
-    "materiales": [["Tablero", "Lámina cold rolled o galvanizada"], ["Base", "Madera de roble con 8 imanes de neodimio"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Tablero", "Lámina galvanizada o inoxidable"], ["Base", "Madera de roble con 8 imanes de neodimio"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "mesa",
     "color": "turquesa",
@@ -510,7 +510,7 @@
     "valor": 550000,
     "descripcion": "Porta afiche rectangular autoportante para exhibición en piso.",
     "medidas": [["Envolvente del STEP", "100 × 60,2 × 41 cm (alto × ancho × fondo)"]],
-    "materiales": [["Tablero y apoyos", "Lámina de acero de 1,98 mm, con patas plegadas"], ["Tornillería", "Tuercas inox"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Tablero y apoyos", "Lámina galvanizada o inoxidable de 1,98 mm, con patas plegadas"], ["Tornillería", "Tuercas inox"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "rompetraficos",
     "color": "verde-oliva",
@@ -527,7 +527,7 @@
     "valor": 550000,
     "descripcion": "Aviso de piso con tablero en arco y base autoportante.",
     "medidas": [["Envolvente del STEP", "100 × 60,2 × 41 cm (alto × ancho × fondo)"]],
-    "materiales": [["Estructura", "Acero"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Estructura", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "rompetraficos",
     "color": "lila",
@@ -544,7 +544,7 @@
     "valor": 550000,
     "descripcion": "Aviso de piso con dos caras inclinadas y apertura en A.",
     "medidas": [["Envolvente del STEP", "96,6 × 53 × 54,5 cm (alto × ancho × fondo)"]],
-    "materiales": [["Estructura", "Lámina metálica"], ["Acabado", "Pintura electrostática"]],
+    "materiales": [["Estructura", "Lámina galvanizada o inoxidable"], ["Acabado", "Pintura electrostática"]],
     "arte": ["Personalización a pedido"],
     "tipo": "rompetraficos",
     "color": "coralino",

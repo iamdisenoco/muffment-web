@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join as ruta } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { flatten, join, meshopt, prune, simplify } from '@gltf-transform/functions';
+import { flatten, join, meshopt, prune, simplifyPrimitive, weld } from '@gltf-transform/functions';
 import meshoptimizer from 'meshoptimizer';
 
 const [origen, salida, niveles] = process.argv.slice(2);
@@ -23,14 +23,22 @@ const modelos = [
 ];
 
 function familia(nombre, modelo) {
+  const esPlegable = modelo === 'plegable' || modelo === 'plegable-mediano';
+  // Conserva los identificadores CAD de las piezas del seguro.
+  if (esPlegable) {
+    for (const pieza of ['seguro_49111', 'separador_B']) {
+      if (nombre.includes(pieza)) return 'pintura:' + pieza;
+    }
+  }
+  if ((esPlegable && /bisagra_arandela/i.test(nombre))
+    || (modelo === '5409-10-menu-display' && /^A-02_\d+\b/.test(nombre))) return 'arandela';
+  if ((modelo === '5409-10-menu-display' && /^A-01_\d+\b/.test(nombre))
+    || /tornillo|tuerca|remach(?:e|able)/i.test(nombre)) return 'herraje';
   if (/pl[aá]st[ií]c|tap[oó]n|nylon/i.test(nombre)) return 'nylon';
   if (/acr[ií]lico/i.test(nombre)) return 'acrilico';
   if (/madera|roble/i.test(nombre)) return 'madera';
   if (/vinilo/i.test(nombre)) return 'vinilo';
-  if (modelo === 'plegable' && /seguro_49111/i.test(nombre)) return 'pintura';
-  if (modelo === 'doble' && /separador[ _]inferior[ _]c14/i.test(nombre)) return 'pintura';
-  return /tornillo|tuerca|arandela|remachable|separador|(?:^| )acero(?: |$)|^A-0[12]_\d+\b/i.test(nombre)
-    ? 'herraje' : 'pintura';
+  return 'pintura';
 }
 
 function agruparFamilias(doc, modelo) {
@@ -52,6 +60,7 @@ function agruparFamilias(doc, modelo) {
   }
 }
 
+// Las islas pequeñas de la tornillería sobreviven a la simplificación de distancia.
 const simplificadorDistancia = {
   ...MeshoptSimplifier,
   simplify(indices, posiciones, stride, objetivo, error, banderas = []) {
@@ -75,13 +84,21 @@ for (const nombre of modelos) {
       await doc.transform(prune(), flatten(), join(), prune());
     }
     const inicial = triangulos(doc);
-    const objetivo = nombre === 'materas' ? (ligero ? 950 : 1650) : (ligero ? 1850 : 12000);
+    const objetivo = nombre === 'materas' ? (ligero ? 950 : 1650) : (ligero ? 2200 : 12500);
     if (inicial > objetivo) {
-      await doc.transform(simplify({
-        simplifier: ligero ? simplificadorDistancia : MeshoptSimplifier,
-        ratio: objetivo / inicial * 0.94,
-        error: nombre === 'materas' ? 0.085 : ligero ? 0.035 : 0.006,
-      }));
+      await doc.transform(weld({ overwrite: false, cleanup: false }));
+      for (const malla of doc.getRoot().listMeshes()) {
+        for (const primitiva of malla.listPrimitives()) {
+          const sujecion = ['herraje', 'arandela'].includes(primitiva.getMaterial()?.getName());
+          const simplifier = ligero && !sujecion ? simplificadorDistancia : MeshoptSimplifier;
+          simplifyPrimitive(primitiva, {
+            simplifier,
+            ratio: objetivo / inicial * 0.94,
+            error: nombre === 'materas' ? 0.085 : ligero ? 0.035 : 0.004,
+          });
+          if (!primitiva.getIndices().getCount()) primitiva.dispose();
+        }
+      }
     }
     const final = triangulos(doc);
     if (!ligero) detalle.set(nombre, final);
@@ -99,5 +116,5 @@ for (const nombre of modelos) {
 for (const [nombre, base] of detalle) {
   if (nombre === 'materas') continue;
   const total = base + (nombre === 'topshelf' ? detalle.get('materas') : 0);
-  if (total > 15000) throw new Error(`${nombre} usa ${total} triángulos en detalle (máximo 15000)`);
+  if (total > 16500) throw new Error(`${nombre} usa ${total} triángulos en detalle (máximo 16500)`);
 }
