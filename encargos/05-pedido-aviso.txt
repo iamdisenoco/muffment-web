@@ -3,6 +3,16 @@ Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 
 Entrega: bundle /tmp/encargo-05-pedido-aviso.bundle (origin/claude/mundo-tienda..HEAD)
          e informe /tmp/encargo-05-informe.md
 
+ANTES DE EMPEZAR (arreglo pendiente del encargo 03)
+- En /carrito el envío solo se cotiza si el cliente escribe un código postal de 6 dígitos, y
+  casi nadie en Colombia lo conoce. Envía cotiza igual enviando postalCode "" (probado el
+  1-dic: Medellín→Cali, Coordinadora ground $29.030 y ecommerce $47.370, con postalCode ""
+  y con "760001", mismo precio). Haz el código postal OPCIONAL: si viene vacío, cotiza con
+  postalCode "" (y en el pago igual). La etiqueta dice «Código postal (opcional)». Prueba con
+  Playwright Bogotá, Cali y Medellín sin código postal.
+- Nota para probar en este tipo de entorno: Node solo sale por el proxy si arrancas el
+  servidor con NODE_USE_ENV_PROXY=1 (y NODE_EXTRA_CA_CERTS si aplica).
+
 REGLA DURA: NO apliques la migración a ninguna base. Solo escribe el archivo SQL; la
 orquestadora lo revisa y lo aplica. Ninguna llave en código, repo ni informe.
 
