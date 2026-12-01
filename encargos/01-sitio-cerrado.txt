@@ -1,0 +1,77 @@
+ENCARGO 01 · Sitio nuevo cerrado (MUFFMENT World)
+Repo: muffment-web · Rama: claude/mundo-tienda (trabaja sobre su último commit)
+Entrega: un bundle git con tus commits sobre esa rama en /tmp/encargo-01-sitio-cerrado.bundle
+         (git bundle create /tmp/encargo-01-sitio-cerrado.bundle origin/claude/mundo-tienda..HEAD)
+
+CONTEXTO
+Esta rama es el sitio nuevo de MUFFMENT: portada /bienvenida, /preguntas-frecuentes y el
+showroom 3D en /mundo (y /mundo/<código>). El sitio viejo vive en la misma base de código
+pero NO debe verse ni enlazarse desde afuera en esta rama. Next.js 16.2: ANTES de escribir
+código lee node_modules/next/dist/docs/ (en esta versión el antiguo middleware se llama
+"proxy": node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md).
+
+OBJETIVO
+1. La raíz / lleva a /bienvenida (redirección temporal 307).
+2. Un proxy (src/proxy.ts, según la doc de Next 16) que mande a /bienvenida toda ruta de
+   página que NO sea del sitio nuevo. Rutas permitidas:
+   /bienvenida, /preguntas-frecuentes, /mundo, /mundo/<lo que sea>, /mundo/index.html,
+   /carrito, /pago, /gracias, /api/envio/*, /api/pago/*, /api/bold/*.
+   Deja pasar siempre los archivos estáticos y de Next: /_next/*, /favicon.ico, y todo lo
+   que tenga extensión de archivo (imágenes, fuentes, svg, glb, json, etc.) para no romper
+   imágenes, fuentes ni el showroom. Todo lo demás (/avisos, /colores, /manifiesto,
+   /contacto, /post, /mockup-hero, /avisos/<slug>, etc.) → 307 a /bienvenida.
+3. Encabezado y pie propios del sitio nuevo, sin NINGÚN enlace al sitio viejo:
+   - Crea src/components/mundo/SiteHeader.tsx y src/components/mundo/SiteFooter.tsx.
+   - Mismo lenguaje visual del encabezado y pie actuales (src/components/Header.tsx y
+     Footer.tsx: logo muñeco, píldora de navegación, colores cobalto/crema, letra Bagel),
+     pero solo con: logo (lleva a /bienvenida), «Productos» (/mundo), «Preguntas
+     frecuentes» (/preguntas-frecuentes), botón «¡Hablemos!» a WhatsApp (usa
+     whatsappLink de src/lib/utils.ts como hoy). Sin carrito todavía (llega en el encargo 02).
+   - Pie: logo, frase «Creative signs for creative brands.», WhatsApp y teléfono como en el
+     Footer actual, enlaces solo a /mundo y /preguntas-frecuentes, y el texto legal actual.
+     Sin «Catálogo / Habladores…», sin Manifiesto, Clientes, Contacto ni Instagram viejo...
+     (Instagram puede quedar si es un enlace externo a la cuenta de MUFFMENT, como hoy).
+   - Úsalos en src/app/bienvenida/page.tsx y src/app/preguntas-frecuentes/page.tsx en lugar
+     de Header y Footer. No borres Header.tsx ni Footer.tsx (los usa el sitio viejo).
+4. src/components/WorldHero.tsx: el botón «Ver productos» va a /mundo (quita el TODO).
+5. src/app/preguntas-frecuentes/page.tsx:
+   - Respuesta de «¿De qué están hechos los avisos?»: el dueño confirmó que la lámina es
+     solo galvanizada o inoxidable. Reescríbela corta: «Todos nuestros avisos son de lámina
+     galvanizada o inoxidable, cortada a láser y doblada. Los tornillos son de acero
+     inoxidable y las piezas van con pintura electrostática.» Mantén la frase del Hablador de
+     Mesa CLEAR (caras de acrílico, base de madera) si ya está.
+   - Quita el botón «Ver carta de color» que lleva a /colores (es del sitio viejo). El texto
+     de «más de 90 colores» se queda.
+6. src/app/layout.tsx monta para todo el sitio FloatingDecorations, CartProvider y
+   CartDrawer. Revisa si CartDrawer muestra enlaces al sitio viejo (p. ej. a /avisos o
+   productos viejos) en las páginas nuevas; si los muestra, sácalo de las páginas nuevas sin
+   romper el sitio viejo (p. ej. renderízalo solo fuera de las rutas nuevas). No cambies
+   FloatingDecorations.
+
+NO TOCAR
+- public/mundo/index.html, showroom-fuente/ (vienen del repo del showroom, se copian tal cual).
+- Las rutas /api/bold/* existentes (se rehacen en otro encargo).
+- next.config.ts: deja las reglas de /mundo como están; si pones la redirección de / ahí,
+  agrégala sin cambiar las de /mundo.
+- Nada de llaves, secretos ni variables de entorno.
+
+CÓMO PROBARLO (obligatorio, con Playwright: require('playwright'), chromium.launch())
+- npx tsc --noEmit, eslint de los archivos que toques y npm run build sin errores.
+- npx next start -p 3800 y comprueba:
+  a) GET / → 307 a /bienvenida. GET /avisos, /colores, /manifiesto, /contacto,
+     /avisos/hablador-piso-plegable → 307 a /bienvenida.
+  b) GET /bienvenida, /preguntas-frecuentes, /mundo, /mundo/5437 → 200; /mundo y
+     /mundo/5437 devuelven exactamente public/mundo/index.html.
+  c) En /bienvenida y /preguntas-frecuentes (390×844 y 1280×800): recoge TODOS los href de
+     la página y comprueba que solo apunten a /bienvenida, /mundo*, /preguntas-frecuentes,
+     #anclas internas, wa.me/WhatsApp o instagram.com. Lista cualquier otro.
+  d) Clic en «Ver productos» → termina en /mundo y el showroom carga (canvas visible).
+  e) Sin errores de consola, sin peticiones 404 (salvo que expliques cuál y por qué), sin
+     desborde horizontal.
+- Capturas (deviceScaleFactor 1) en /tmp/encargo-01-capturas/: bienvenida-390.png,
+  bienvenida-1280.png, preguntas-390.png (página completa), preguntas-1280.png (página
+  completa), mundo-1280.png.
+
+AL TERMINAR
+Escribe /tmp/encargo-01-informe.md con: archivos cambiados, resultados de cada prueba
+(a–e) con la salida, la lista de href encontrados por página, y cualquier duda.
