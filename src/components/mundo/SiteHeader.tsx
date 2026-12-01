@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CartLink } from "./CartLink";
 import { Logo } from "@/components/Logo";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
@@ -25,6 +26,7 @@ export function SiteHeader() {
           <Link href="/preguntas-frecuentes" className="rounded-full px-2 py-2 leading-tight hover:bg-cream/15 md:px-5">
             Preguntas frecuentes
           </Link>
+          <CartLink />
         </nav>
 
         <WhatsAppButton
@@ -32,7 +34,7 @@ export function SiteHeader() {
           size="sm"
           className="justify-self-end gap-1.5 whitespace-nowrap bg-cream px-2.5 text-xs text-cobalt hover:bg-white md:px-4 md:text-sm"
         >
-          ¡Hablemos!
+          <span className="sr-only sm:not-sr-only">¡Hablemos!</span>
         </WhatsAppButton>
       </div>
     </header>
