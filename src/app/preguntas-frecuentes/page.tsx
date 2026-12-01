@@ -24,8 +24,8 @@ type Faq = {
 };
 
 // Fuente: showroom-fuente/productos.json y el Paso 2 del showroom (index.src.html,
-// rama claude/showroom-fuente). Los valores marcados en el showroom como
-// «* Valor supuesto» aquí dicen «valor por confirmar». No agregar datos sin
+// rama claude/showroom-fuente). Precios aprobados por el dueño el 1-dic-2026
+// (ya no son «valor supuesto»). No agregar datos sin
 // confirmar con el dueño (p. ej. «proceso de metalizado» sigue pendiente).
 const FAQS: Faq[] = [
   // ── Generales ─────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ const FAQS: Faq[] = [
         "Avisos de piso grandes y Menú Display: $60.000 por cara.",
         "Plegable Mediano y Aviso Flag: $35.000 por cara.",
         "Avisos de pared pequeños: $18.000 por cara.",
-        "Habladores de mesa: $15.000 por cara (valor por confirmar).",
+        "Habladores de mesa: $15.000 por cara.",
       ],
     ],
   },
@@ -127,12 +127,12 @@ const FAQS: Faq[] = [
     q: "¿Qué es la lámina magnética impresa?",
     a: [
       "Es un imán grande, impreso a color con tu gráfica, que se pega al aviso. Puedes tener varias láminas y cambiarlas cuando quieras.",
-      "Sirve en todos los avisos, menos en el Hablador de Mesa CLEAR. Se cobra por lámina y puedes pedir las que necesites.",
+      "Sirve en casi todos los avisos. No está disponible para el Hablador de Mesa CLEAR ni para el Aviso de Pared Cuadrado Paralelo. Se cobra por lámina y puedes pedir las que necesites.",
       [
         "Avisos de piso grandes y Menú Display: $95.000 por lámina.",
         "Plegable Mediano y Aviso Flag: $45.000 por lámina.",
-        "Avisos de pared pequeños: $35.000 por lámina (valor por confirmar).",
-        "Habladores de mesa: $15.000 por lámina (valor por confirmar).",
+        "Avisos de pared pequeños: $35.000 por lámina.",
+        "Habladores de mesa: $15.000 por lámina.",
       ],
     ],
   },
@@ -152,9 +152,9 @@ const FAQS: Faq[] = [
       "Son letras metálicas en acero galvanizado que sobresalen 2 mm sobre tu aviso. Le dan volumen a tu marca. En el showroom las ves de ejemplo con nuestra mascota y el nombre MUFFMENT.",
       "Tú eliges el color de las letras en nuestra carta de colores. Se cobran por cara: puedes ponerlas en cada cara del aviso. No están disponibles en los habladores de mesa.",
       [
-        "Avisos de piso grandes y Menú Display: $180.000 por cara (valor por confirmar).",
+        "Avisos de piso grandes y Menú Display: $180.000 por cara.",
         "Plegable Mediano y Aviso Flag: $110.000 por cara.",
-        "Avisos de pared pequeños: $65.000 por cara (valor por confirmar).",
+        "Avisos de pared pequeños: $65.000 por cara.",
       ],
     ],
   },
