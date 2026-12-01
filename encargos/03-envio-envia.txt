@@ -3,6 +3,13 @@ Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 
 Entrega: bundle /tmp/encargo-03-envio-envia.bundle (origin/claude/mundo-tienda..HEAD)
          e informe /tmp/encargo-03-informe.md
 
+ANTES DE EMPEZAR (arreglo pendiente del encargo 01)
+- src/components/mundo/SiteHeader.tsx: en celular (390 px) el menú parte «Preguntas
+  frecuentes» en dos líneas y queda apretado. En pantallas angostas (< 480 px) el enlace dice
+  «Preguntas» (en una línea); desde 480 px dice «Preguntas frecuentes». Con el contador del
+  carrito (encargo 02) el encabezado no debe desbordarse a 360, 390 y 1280: compruébalo con
+  Playwright (scrollWidth == innerWidth) y captura el encabezado en esos tres anchos.
+
 CONTEXTO
 En /carrito (encargo 02) el cliente llena departamento, ciudad y dirección. Ahora hay que
 cotizar el envío real con la API de Envía y sumarlo al total. Origen: MUFFMENT, Medellín,
