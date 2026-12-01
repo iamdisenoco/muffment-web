@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import catalogo from "../../../showroom-fuente/productos.json";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { guardarCarritoShowroom, useCarritoShowroom } from "@/lib/tienda/carrito-showroom";
 import type { RespuestaEnvio } from "@/lib/tienda/envia";
@@ -16,6 +18,14 @@ type CheckoutBold = new (datos: Omit<PagoBold, "amount"> & { amount: string }) =
 
 function mostrarPrecio(valor: number) {
   return formatCOP(valor).replace(/\s/g, "");
+}
+
+function miniaturaAviso(entrada: unknown, id: string | undefined) {
+  if (entrada && typeof entrada === "object" && "miniatura" in entrada &&
+    typeof entrada.miniatura === "string" && /^data:image\/(webp|png);base64,/.test(entrada.miniatura)) {
+    return entrada.miniatura;
+  }
+  if (id && Object.hasOwn(catalogo, id)) return `/mundo/miniaturas/${id}.webp`;
 }
 
 type Respuesta = { carrito: unknown[]; cotizacion?: Cotizacion; error?: string };
@@ -186,29 +196,44 @@ export function Carrito({ errorConfiguracion }: { errorConfiguracion?: string })
         {vigente?.error && <p role="alert">{vigente.error}</p>}
         {errorGuardar && <p role="alert">{errorGuardar}</p>}
         <ul className="divide-y divide-cobalt/20 border-y border-cobalt/20">
-          {cotizacion?.lineas.map((linea, indice) => (
-            <li key={indice} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-4">
-              <h3 className="text-lg font-bold">{linea.nombre}</h3>
-              {linea.subtotal !== null && <p className="text-right font-bold tabular-nums">{mostrarPrecio(linea.subtotal)}</p>}
-              {linea.color && <p className="col-start-1 text-sm">{linea.color}</p>}
-              {linea.informacion.length > 0 && (
-                <ul className="col-start-1 mt-1 space-y-1 text-sm">
-                  {linea.informacion.map((opcion, posicion) => (
-                    <li key={posicion}>{opcion.descripcion} ×{opcion.cantidad}</li>
-                  ))}
-                </ul>
-              )}
-              {linea.error && <p className="col-start-1 text-sm text-red-800">{linea.error}</p>}
-              <button
-                type="button"
-                aria-label={`Quitar ${linea.nombre}${linea.color ? `, ${linea.color}` : ""}`}
-                onClick={() => quitar(indice)}
-                className="col-start-2 self-end justify-self-end rounded px-1 py-1 text-sm underline underline-offset-4"
-              >
-                Quitar
-              </button>
-            </li>
-          ))}
+          {cotizacion?.lineas.map((linea, indice) => {
+            const miniatura = miniaturaAviso(avisos[indice], linea.id);
+            return (
+              <li key={indice} className="flex items-center gap-2.5 py-4">
+                {miniatura && (
+                  <Image
+                    src={miniatura}
+                    alt=""
+                    width={64}
+                    height={64}
+                    unoptimized
+                    className="size-16 shrink-0 rounded-[10px] bg-[#f5f5f5] object-contain min-[900px]:size-[72px]"
+                  />
+                )}
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-1 wrap-anywhere">
+                  <h3 className="text-lg font-bold">{linea.nombre}</h3>
+                  {linea.subtotal !== null && <p className="text-right font-bold tabular-nums">{mostrarPrecio(linea.subtotal)}</p>}
+                  {linea.color && <p className="col-start-1 text-sm">{linea.color}</p>}
+                  {linea.informacion.length > 0 && (
+                    <ul className="col-start-1 mt-1 space-y-1 text-sm">
+                      {linea.informacion.map((opcion, posicion) => (
+                        <li key={posicion}>{opcion.descripcion} ×{opcion.cantidad}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {linea.error && <p className="col-start-1 text-sm text-red-800">{linea.error}</p>}
+                  <button
+                    type="button"
+                    aria-label={`Quitar ${linea.nombre}${linea.color ? `, ${linea.color}` : ""}`}
+                    onClick={() => quitar(indice)}
+                    className="col-start-2 self-end justify-self-end rounded px-1 py-1 text-sm underline underline-offset-4"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
       <DatosEnvio datos={datos} onChange={setDatos} />
