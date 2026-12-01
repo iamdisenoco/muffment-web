@@ -9,13 +9,13 @@ const datos = {
   referencia,
   cliente: { nombre: "Ana", celular: "3000000000" },
   envio: { departamento: "VC", ciudad: "76001" },
-  items: cotizarCarrito([{ id: "plegable", color: "blanco-mate" }, { id: "plegable", color: "blanco-mate" }]).lineas,
+  items: cotizarCarrito([{ id: "plegable", color: "coralino" }, { id: "plegable", color: "coralino" }]).lineas,
   subtotal: 1_205_537,
   valor_envio: 29_030,
   total: 1_234_567,
   moneda: "COP" as const,
   cotizacion_envio: {
-    id: "coordinadora:ground", transportadora: "Coordinadora", servicio: "Terrestre",
+    id: "coordinadora:ground", transportadora: "Coordinadora", servicio: "Ground",
     precio: 29_030, diasEstimados: "3 días", masBarata: true,
   },
 };
@@ -35,15 +35,21 @@ for (const fallaAviso of [false, true]) {
     t.after(entorno("SUPABASE_URL", "https://supabase.test"));
     t.after(entorno("SUPABASE_SERVICE_ROLE_KEY", crypto.randomUUID()));
     t.after(entorno("AVISO_PEDIDO_URL", "https://aviso.test"));
+    const token = fallaAviso ? undefined : crypto.randomUUID();
+    t.after(entorno("AVISO_PEDIDO_TOKEN", token));
     let avisos = 0;
-    let solicitudAviso: { metodo?: string; cuerpo: unknown } | undefined;
+    let solicitudAviso: { metodo?: string; autorizacion: string | null; cuerpo: unknown } | undefined;
     let fila: Record<string, unknown> | undefined;
 
     t.mock.method(globalThis, "fetch", async (entrada: string | URL, opciones: RequestInit) => {
       const url = new URL(entrada);
       if (url.hostname === "aviso.test") {
         avisos++;
-        solicitudAviso = { metodo: opciones.method, cuerpo: JSON.parse(String(opciones.body)) };
+        solicitudAviso = {
+          metodo: opciones.method,
+          autorizacion: new Headers(opciones.headers).get("authorization"),
+          cuerpo: JSON.parse(String(opciones.body)),
+        };
         return new Response(null, { status: fallaAviso ? 503 : 204 });
       }
 
@@ -83,10 +89,18 @@ for (const fallaAviso of [false, true]) {
     assert.deepEqual(resultados.map((pedido) => pedido?.estado), ["pagado", "pagado"]);
     assert.equal(avisos, 1);
     assert.equal(solicitudAviso?.metodo, "POST");
+    assert.equal(solicitudAviso?.autorizacion, token ? `Bearer ${token}` : null);
     assert.deepEqual(solicitudAviso?.cuerpo, {
       referencia, total: 1_234_567, cliente: { nombre: "Ana", celular: "3000000000", ciudad: "Santiago de Cali" },
       items: ["Plegable Grande ×2"], envio: { transportadora: "Coordinadora", valor: 29_030 },
-      texto: `Nuevo pedido ${referencia} por $1.234.567: Plegable Grande ×2. Entrega en Santiago de Cali por Coordinadora.`,
+      voz: false,
+      texto: [
+        `🛒 Nuevo pedido ${referencia} pagado`,
+        "Total: $1.234.567",
+        "Cliente: Ana · 300 000 0000 · Santiago de Cali",
+        "Avisos: Plegable Grande (Coralino) ×2",
+        "Envío: Coordinadora Ground $29.030",
+      ].join("\n"),
     });
     assert.deepEqual((await leerPedido(referencia))?.bold, {
       estado: "pagado", payment_id: cambio.paymentId,

@@ -18,12 +18,12 @@ type PedidoNuevo = {
   cotizacion_envio: OpcionEnvio & { respuesta?: TarifaEnvia };
 };
 
-type DatosBold = { estado: "pagado"; payment_id?: string; aviso_error?: string };
+type Actualizacion = { estado: "pagado" | "rechazado"; paymentId?: string };
+type DatosBold = { estado: Actualizacion["estado"]; payment_id?: string; aviso_error?: string };
 type Pedido = PedidoNuevo & {
   estado: "pendiente_pago" | "pagado" | "rechazado" | "anulado" | "despachado";
   bold: DatosBold | null;
 };
-type Actualizacion = { estado: "pagado"; paymentId?: string };
 
 function configuracion() {
   const url = process.env.SUPABASE_URL?.trim();
@@ -93,14 +93,28 @@ async function avisarPedido(url: string, pedido: Pedido) {
   const ciudad = zona?.municipios.find(([codigo]) => codigo === pedido.envio.ciudad)?.[1] ?? pedido.envio.ciudad;
   const { nombre, celular } = pedido.cliente;
   const { referencia, total, items, envio } = resumen;
-  const monto = new Intl.NumberFormat("es-CO").format(total);
+  const formatoMonto = new Intl.NumberFormat("es-CO", { useGrouping: "always" });
+  const cantidades = new Map<string, number>();
+  for (const { nombre, color } of pedido.items) {
+    const variante = color ? `${nombre} (${color})` : nombre;
+    cantidades.set(variante, (cantidades.get(variante) ?? 0) + 1);
+  }
+  const avisos = Array.from(cantidades, ([variante, cantidad]) => `${variante} ×${cantidad}`);
+  const telefono = celular?.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
+  const texto = [
+    `🛒 Nuevo pedido ${referencia} pagado`,
+    `Total: $${formatoMonto.format(total)}`,
+    `Cliente: ${[nombre, telefono, ciudad].filter(Boolean).join(" · ")}`,
+    `Avisos: ${avisos.join(", ")}`,
+    `Envío: ${envio.transportadora} ${pedido.cotizacion_envio.servicio} $${formatoMonto.format(envio.valor)}`,
+  ].join("\n");
+  const token = process.env.AVISO_PEDIDO_TOKEN?.trim();
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   const respuesta = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      referencia, total, cliente: { nombre, celular, ciudad }, items, envio,
-      texto: `Nuevo pedido ${referencia} por $${monto}: ${items.join(", ")}. Entrega en ${ciudad} por ${envio.transportadora}.`,
-    }),
+    headers,
+    body: JSON.stringify({ referencia, total, cliente: { nombre, celular, ciudad }, items, envio, texto, voz: false }),
     redirect: "error",
     signal: AbortSignal.timeout(5_000),
   });
@@ -110,15 +124,20 @@ async function avisarPedido(url: string, pedido: Pedido) {
 export async function actualizarPedido(referencia: string, cambio: Actualizacion): Promise<Pedido | null> {
   const ahora = new Date().toISOString();
   const bold: DatosBold = { estado: cambio.estado, payment_id: cambio.paymentId };
+  const pagado = cambio.estado === "pagado";
   // El filtro se aplica en la misma escritura. Solo quien confirma el pago envía el aviso.
   const respuesta = await consultarPedidos({ referencia: `eq.${referencia}`, estado: "eq.pendiente_pago" }, {
     method: "PATCH",
     headers: { Prefer: "return=representation" },
-    body: JSON.stringify({ estado: cambio.estado, pagado_en: ahora, actualizado_en: ahora, bold }),
+    body: JSON.stringify({
+      estado: cambio.estado, actualizado_en: ahora, bold,
+      ...(pagado ? { pagado_en: ahora } : {}),
+    }),
   });
-  if (!respuesta.ok) throw new Error("No pudimos confirmar el pago del pedido.");
+  if (!respuesta.ok) throw new Error("No pudimos actualizar el estado del pedido.");
   const [pedido]: Pedido[] = await respuesta.json();
   if (!pedido) return leerPedido(referencia);
+  if (!pagado) return pedido;
 
   const url = process.env.AVISO_PEDIDO_URL?.trim();
   if (url) {

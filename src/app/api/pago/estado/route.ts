@@ -33,13 +33,19 @@ export async function GET(request: Request) {
     const datos = await respuesta.json();
     const estado = estados.get(datos?.payment_status);
     if (estado && (respuesta.ok || (respuesta.status === 404 && estado === "sin_transaccion"))) {
+      const paymentId = typeof datos.payment_id === "string" ? datos.payment_id : undefined;
       if (estado === "pagado") {
-        const paymentId = typeof datos.payment_id === "string" ? datos.payment_id : undefined;
         const confirmado = await actualizarPedido(orderId, { estado, paymentId });
         if (confirmado?.estado === "pagado" || confirmado?.estado === "despachado") {
           return Response.json({ estado, resumen: resumirPedido(confirmado) }, cabeceras);
         }
         return Response.json({ error: "No pudimos confirmar el pedido." }, { status: 502 });
+      }
+      if ((estado === "rechazado" || estado === "fallido") && pedido?.estado === "pendiente_pago") {
+        const actualizado = await actualizarPedido(orderId, { estado: "rechazado", paymentId });
+        if (actualizado?.estado === "pagado" || actualizado?.estado === "despachado") {
+          return Response.json({ estado: "pagado", resumen: resumirPedido(actualizado) }, cabeceras);
+        }
       }
       return Response.json({ estado }, cabeceras);
     }

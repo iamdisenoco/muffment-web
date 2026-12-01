@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cotizarCarrito } from "./precios.ts";
+import catalogo from "../../../showroom-fuente/productos.json" with { type: "json" };
+
+const idSinPrecio = "aviso-de-prueba";
+const productos = Object.assign(catalogo, {
+  [idSinPrecio]: { ...catalogo["5434"], nombre: "Aviso de prueba", valor: null },
+});
+const { cotizarCarrito } = await import("./precios.ts");
+Reflect.deleteProperty(productos, idSinPrecio);
 
 const color = "blanco-mate";
 
@@ -50,8 +57,14 @@ test("Aviso de Pared Cuad con un alto relieve: $175.000", () => {
   assert.equal(total, 175000);
 });
 
-test("5434 queda por cotizar", () => {
-  const { lineas, total, error } = cotizarCarrito([{ id: "5434", color, informacion: [], valor: 1 }]);
+test("5434 cotiza $260.000", () => {
+  const { lineas, total } = cotizarCarrito([{ id: "5434", color }]);
+  assert.equal(lineas[0].valor, 260000);
+  assert.equal(total, 260000);
+});
+
+test("Un aviso del catálogo sin precio queda por cotizar", () => {
+  const { lineas, total, error } = cotizarCarrito([{ id: idSinPrecio, color }]);
   assert.equal(lineas[0].subtotal, null);
   assert.equal(total, null);
   assert.match(error ?? "", /por cotizar, escríbenos por WhatsApp/);

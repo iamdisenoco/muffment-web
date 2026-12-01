@@ -25,5 +25,7 @@ test("Cada aviso va en su caja y declara el valor base del aviso", () => {
 
 test("Un aviso sin precio impide cotizar el envío del carrito", () => {
   const { lineas } = cotizarCarrito([{ id: "5434", color: "blanco-mate" }]);
-  assert.throws(() => armarPaquetes(lineas), /No pudimos preparar la caja/);
+  assert.equal(armarPaquetes(lineas)[0].declaredValue, 260000);
+  const sinPrecio = { ...lineas[0], nombre: "Aviso de prueba", valor: null, subtotal: null };
+  assert.throws(() => armarPaquetes([sinPrecio]), /No pudimos preparar la caja de Aviso de prueba/);
 });

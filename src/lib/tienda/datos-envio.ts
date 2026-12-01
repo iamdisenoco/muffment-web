@@ -1,4 +1,4 @@
-import municipios from "./municipios.json";
+import municipios from "./municipios.json" with { type: "json" };
 
 export const campos = [
   { id: "nombre", label: "Nombre completo", autoComplete: "name" },

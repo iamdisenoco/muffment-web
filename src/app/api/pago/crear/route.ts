@@ -14,8 +14,8 @@ export async function POST(request: Request) {
   if (!llaves) return Response.json({ error: errorPago }, { status: 503 });
 
   const cuerpo = await request.json().catch(() => null);
-  const carrito: unknown = cuerpo?.carrito;
-  if (!Array.isArray(carrito) || !carrito.length) {
+  const carrito = Array.isArray(cuerpo?.carrito) ? cuerpo.carrito.filter((entrada: unknown) => entrada != null) : [];
+  if (!carrito.length) {
     return Response.json({ error: "Envía un carrito con al menos un aviso." }, { status: 400 });
   }
 
@@ -67,6 +67,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "El total del pedido está fuera del rango válido." }, { status: 422 });
     }
 
+    const cantidad = cotizacion.lineas.length;
     const currency = "COP";
     const fecha = new Date().toISOString().slice(0, 10).replaceAll("-", "");
     for (let intento = 0; intento < 5; intento++) {
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
         orderId, amount, currency,
         apiKey: llaves.apiKey,
         integritySignature: firmarPago(orderId, amount, currency, llaves.secret),
-        description: `MUFFMENT · ${carrito.length} avisos`,
+        description: `MUFFMENT · ${cantidad} ${cantidad === 1 ? "aviso" : "avisos"}`,
         redirectionUrl: new URL("/gracias", request.url).href,
         customerData: JSON.stringify({
           fullName: cliente.nombre, email: cliente.correo,

@@ -6,6 +6,9 @@ registerHooks({
     if (specifier === "server-only") {
       return nextResolve("data:text/javascript,export{}", context);
     }
+    if (specifier.startsWith("@/")) {
+      return nextResolve(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
+    }
     return nextResolve(specifier, context);
   },
 });
