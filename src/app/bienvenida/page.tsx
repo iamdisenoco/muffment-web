@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/mundo/SiteHeader";
+import { SiteFooter } from "@/components/mundo/SiteFooter";
 import { Cursor } from "@/components/Cursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { WorldHero } from "@/components/WorldHero";
@@ -16,11 +16,11 @@ export default function BienvenidaPage() {
     <>
       <SmoothScroll />
       <Cursor />
-      <Header />
+      <SiteHeader />
       <main>
         <WorldHero />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

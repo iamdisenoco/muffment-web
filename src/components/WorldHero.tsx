@@ -112,7 +112,7 @@ export function WorldHero() {
       className="relative min-h-[100svh] snap-start overflow-hidden bg-cobalt text-cream"
     >
       {/* Lluvia de productos a los costados (igual que la portada) */}
-      <ProductRain />
+      <ProductRain productsHref="/mundo" />
 
       <div className="relative mx-auto flex min-h-[100svh] max-w-[1600px] flex-col items-center justify-center px-6 pb-20 pt-32 text-center md:px-10">
         <motion.h1
@@ -178,9 +178,9 @@ export function WorldHero() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="mt-12 flex flex-col items-center gap-3 sm:flex-row"
         >
-          {/* TODO: cambiar a /mundo cuando exista el showroom */}
           <Link
-            href="/avisos"
+            href="/mundo"
+            prefetch={false}
             data-cursor="hover"
             className="rounded-full bg-white px-6 py-2.5 text-sm font-medium uppercase tracking-wider text-cobalt transition-colors hover:bg-cream-light"
           >

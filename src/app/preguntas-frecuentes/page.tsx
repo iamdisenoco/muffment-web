@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/mundo/SiteHeader";
+import { SiteFooter } from "@/components/mundo/SiteFooter";
 import { Cursor } from "@/components/Cursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { whatsappLink } from "@/lib/utils";
@@ -20,7 +19,6 @@ type Faq = {
   a: (string | string[])[];
   /** Enlaces internos a otras respuestas (solo en «¿Cómo pongo la información…?»). */
   links?: { label: string; text: string; href: string }[];
-  cta?: { label: string; href: string };
 };
 
 // Fuente: showroom-fuente/productos.json y el Paso 2 del showroom (index.src.html,
@@ -36,9 +34,8 @@ const FAQS: Faq[] = [
   {
     q: "¿De qué están hechos los avisos?",
     a: [
-      "Casi todos son de lámina de acero, cortada a láser y doblada. Según el modelo, la lámina es galvanizada o cold rolled.",
-      "El Aviso de Pared Cuadrado Paralelo es de aluminio. Los habladores de mesa llevan base de madera, y el Hablador de Mesa CLEAR tiene caras de acrílico.",
-      "Los tornillos son de acero inoxidable y todas las piezas metálicas van con pintura electrostática.",
+      "Todos nuestros avisos son de lámina galvanizada o inoxidable, cortada a láser y doblada. Los tornillos son de acero inoxidable y las piezas van con pintura electrostática.",
+      "El Hablador de Mesa CLEAR tiene caras de acrílico y base de madera.",
     ],
   },
   {
@@ -59,7 +56,6 @@ const FAQS: Faq[] = [
       "Sí. Pintamos con pintura electrostática horneable y tenemos más de 90 colores.",
       "El único que no se pinta es el Hablador de Mesa CLEAR: es de acrílico claro con base de roble.",
     ],
-    cta: { label: "Ver carta de color", href: "/colores" },
   },
   {
     q: "¿Tienen garantía?",
@@ -186,7 +182,7 @@ export default function PreguntasFrecuentesPage() {
     <>
       <SmoothScroll />
       <Cursor />
-      <Header />
+      <SiteHeader />
       <main>
         <section
           data-header-theme="dark"
@@ -276,16 +272,6 @@ export default function PreguntasFrecuentesPage() {
                         ))}
                       </ul>
                     )}
-                    {item.cta && (
-                      <Link
-                        href={item.cta.href}
-                        data-cursor="hover"
-                        className="mt-2 inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3 text-xs font-medium uppercase tracking-wider text-cobalt transition-colors hover:bg-white md:text-sm"
-                      >
-                        {item.cta.label}
-                        <span aria-hidden>→</span>
-                      </Link>
-                    )}
                   </div>
                 </details>
               ))}
@@ -312,7 +298,7 @@ export default function PreguntasFrecuentesPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

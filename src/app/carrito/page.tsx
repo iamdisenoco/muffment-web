@@ -3,14 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/mundo/SiteHeader";
+import { SiteFooter } from "@/components/mundo/SiteFooter";
 import { Cursor } from "@/components/Cursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { useCart, getItemKey } from "@/hooks/useCart";
 import {
   calculateShipping,
-  ZONE_LABELS,
   type ShippingZone,
 } from "@/lib/shipping";
 
@@ -106,6 +105,7 @@ export default function CarritoPage() {
    */
   useEffect(() => {
     if (!formValid || items.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- La firma anterior se invalida al cambiar el estado del formulario.
       setSignature(null);
       setOrderId(null);
       return;
@@ -140,7 +140,7 @@ export default function CarritoPage() {
       <>
         <SmoothScroll />
         <Cursor />
-        <Header />
+        <SiteHeader />
         <main data-header-theme="dark" className="min-h-screen bg-cobalt pt-32 pb-24 text-cream md:pt-40">
           <div className="mx-auto max-w-2xl px-6 text-center">
             <h1
@@ -153,7 +153,7 @@ export default function CarritoPage() {
               Agregá algunos avisos antes de pagar.
             </p>
             <Link
-              href="/avisos"
+              href="/mundo" prefetch={false}
               data-cursor="hover"
               className="mt-8 inline-block rounded-full bg-cream px-8 py-4 text-sm font-medium uppercase tracking-wider text-cobalt transition-transform hover:scale-105"
             >
@@ -161,7 +161,7 @@ export default function CarritoPage() {
             </Link>
           </div>
         </main>
-        <Footer />
+        <SiteFooter />
       </>
     );
   }
@@ -170,7 +170,7 @@ export default function CarritoPage() {
     <>
       <SmoothScroll />
       <Cursor />
-      <Header />
+      <SiteHeader />
 
       <main className="min-h-screen bg-cream pt-32 pb-24 md:pt-40 md:pb-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
@@ -365,7 +365,7 @@ export default function CarritoPage() {
         </div>
       </main>
 
-      <Footer />
+      <SiteFooter />
     </>
   );
 }
@@ -444,6 +444,7 @@ function CustomPayButton(props: {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (typeof window.BoldCheckout === "function") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sincroniza el botón con la biblioteca si ya está cargada.
       setLibReady(true);
       return;
     }

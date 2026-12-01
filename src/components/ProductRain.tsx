@@ -56,7 +56,17 @@ const RIGHT_DROPS: Drop[] = [
   { product: PRODUCTS[8], size: 110, startX: 60, duration: 15, delay: -3.5,  rotate: 7,   opacity: 0.92 }, // swinger
 ];
 
-function Column({ drops, side, scale }: { drops: Drop[]; side: "left" | "right"; scale: number }) {
+function Column({
+  drops,
+  side,
+  scale,
+  productsHref,
+}: {
+  drops: Drop[];
+  side: "left" | "right";
+  scale: number;
+  productsHref?: string;
+}) {
   // Static classes so Tailwind always includes both left-0 and right-0
   const sideClass = side === "left" ? "left-0" : "right-0";
   const maskGradient =
@@ -95,7 +105,8 @@ function Column({ drops, side, scale }: { drops: Drop[]; side: "left" | "right";
               a habilitar el click solo sobre el producto (no sobre área vacía
               de la columna). */}
           <Link
-            href={`/avisos/${drop.product.slug}`}
+            href={productsHref ?? `/avisos/${drop.product.slug}`}
+            prefetch={productsHref ? false : undefined}
             data-cursor="hover"
             aria-label={drop.product.name}
             className="pointer-events-auto block transition-transform hover:scale-110"
@@ -116,11 +127,14 @@ function Column({ drops, side, scale }: { drops: Drop[]; side: "left" | "right";
   );
 }
 
-export function ProductRain({ scale = 1 }: { scale?: number } = {}) {
+export function ProductRain({
+  scale = 1,
+  productsHref,
+}: { scale?: number; productsHref?: string } = {}) {
   return (
     <>
-      <Column drops={LEFT_DROPS} side="left" scale={scale} />
-      <Column drops={RIGHT_DROPS} side="right" scale={scale} />
+      <Column drops={LEFT_DROPS} side="left" scale={scale} productsHref={productsHref} />
+      <Column drops={RIGHT_DROPS} side="right" scale={scale} productsHref={productsHref} />
     </>
   );
 }

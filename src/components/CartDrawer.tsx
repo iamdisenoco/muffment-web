@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart, getItemKey, type CartItem } from "@/hooks/useCart";
-import { cn } from "@/lib/utils";
 
 const COP = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -13,11 +13,22 @@ const COP = new Intl.NumberFormat("es-CO", {
   maximumFractionDigits: 0,
 });
 
+const worldPages = new Set(["/bienvenida", "/preguntas-frecuentes", "/carrito", "/pago", "/gracias"]);
+
+export function CartDrawer() {
+  const pathname = usePathname();
+  if (worldPages.has(pathname) || pathname === "/mundo" || pathname.startsWith("/mundo/")) {
+    return null;
+  }
+
+  return <LegacyCartDrawer />;
+}
+
 /**
  * Slide-over lateral derecho con resumen del carrito. Se abre cuando
  * agregás un item o hacés click en el ícono del header.
  */
-export function CartDrawer() {
+function LegacyCartDrawer() {
   const { items, subtotal, isOpen, close, updateQuantity, remove } = useCart();
 
   // Bloquear scroll del body cuando abierto

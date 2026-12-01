@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/mundo/SiteHeader";
+import { SiteFooter } from "@/components/mundo/SiteFooter";
 import { Cursor } from "@/components/Cursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { useCart } from "@/hooks/useCart";
@@ -77,7 +77,7 @@ function GraciasInner() {
           </>
         )}
         <Link
-          href="/avisos"
+          href="/mundo" prefetch={false}
           data-cursor="hover"
           className="mt-10 inline-block text-sm uppercase tracking-wider text-cream/70 underline-offset-4 hover:underline"
         >
@@ -93,11 +93,11 @@ export default function GraciasPage() {
     <>
       <SmoothScroll />
       <Cursor />
-      <Header />
+      <SiteHeader />
       <Suspense fallback={<main className="min-h-screen bg-cobalt pt-32" data-header-theme="dark" />}>
         <GraciasInner />
       </Suspense>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }
