@@ -4,6 +4,9 @@ const piezasObligatorias = {
   plegable: ['pintura:seguro_49111', 'pintura:separador_B'],
   'plegable-mediano': ['pintura:seguro_49111', 'pintura:separador_B'],
   5437: ['espejo'],
+  5411: ['Imán de neodimio Ø5 × 3'],
+  '5411-4': ['Imán de neodimio Ø5 × 3'],
+  '5411-5': ['Imán de neodimio Ø5 × 3'],
 };
 
 export async function comprobarColor(pagina, id) {
@@ -39,7 +42,7 @@ export async function comprobarColor(pagina, id) {
       renderer.setRenderTarget(destino);
       for (const pieza of vistas) {
         const { malla, etiqueta, inicio, cantidad, pintura, modelo } = pieza;
-        const esTornillo = /^(?:herraje|tuerca_inox|flag_alejandra_tornillos|Tornillos inox cabeza de pan)$/i.test(etiqueta);
+        const esTornillo = /^(?:herraje|tuerca_inox|flag_alejandra_tornillos|Tornillos inox cabeza de pan|Imán de neodimio Ø5 × 3)$/i.test(etiqueta);
         const otro = /^(?:acrilico|madera_roble|imanes_neodimio|nylon|arandela|vinilo)/i.test(etiqueta);
         if (otro) {
           if (malla.material === herraje) throw new Error(`${modelo}/${etiqueta} quedó en inox`);
@@ -98,6 +101,12 @@ export async function comprobarColor(pagina, id) {
       ]) {
         geometria?.children.forEach(malla => {
           for (const pieza of malla.userData.piezasCAD ?? []) lista.push({ ...pieza, malla, pintura, modelo });
+          if (malla.userData.imanesDeCara !== undefined) {
+            for (const iman of malla.children) {
+              lista.push({ malla: iman, etiqueta: iman.name, inicio: 0, cantidad: iman.geometry.index.count,
+                modelo });
+            }
+          }
         });
       }
       if (aviso.tornillos) {

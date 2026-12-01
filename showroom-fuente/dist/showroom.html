@@ -9450,8 +9450,11 @@ async function cargarModelo(aviso, ligero = false) {
     });
     modelo.add(decoracion);
     caja.expandByObject(decoracion);
-    modelo.add(...apoyos);
+    for (const apoyo of apoyos) modelo.add(apoyo);
   }
+  const caras = p.cargaDiferida && (!ligero || esHabladorMetalico(id))
+    ? detectarCarasDeArte(modelo, p.informacion.caras) : null;
+  if (esHabladorMetalico(id)) instalarImanesDeMesa(aviso, modelo, caras);
   if (ligero && aviso.cargado) {
     // El detalle pudo terminar antes que su modelo de distancia.
     modelo.position.copy(aviso.modelo.position);
@@ -9470,7 +9473,7 @@ async function cargarModelo(aviso, ligero = false) {
   if (ligero) aviso.ligero = modelo;
   else if (aviso.ligero) aviso.ligero.position.copy(modelo.position);
   if (id === 'topshelf') aviso.volumenToque = caja.translate(puntoGiro.clone().negate());
-  if (p.cargaDiferida) aviso.carasDeArte = detectarCarasDeArte(modelo, p.informacion.caras);
+  if (caras && !ligero) aviso.carasDeArte = caras;
   if (id === '5411-2') {
     try {
       aviso.hojaImpresa = await crearHojaImpresa();
@@ -10959,6 +10962,7 @@ function dibujarOpcionesInformacion(tablero, seleccion) {
         if (detalle.arte?.tablero === tablero) retirarArte();
         mostrarArteTablero(tablero);
       }
+      if (formato === 'lamina' && esHabladorMetalico(detalle.aviso.id)) mostrarLaminasDeMesa();
       actualizarFilas();
       if (selectorColor && !selectorColor.hidden) selectorColor.scrollIntoView({ block: 'nearest' });
     };
@@ -10981,11 +10985,13 @@ function dibujarOpcionesInformacion(tablero, seleccion) {
     menos.onclick = () => {
       seleccion.informacion[formato]--;
       if (tablero && !seleccion.informacion[formato]) mostrarArteTablero(tablero);
+      if (formato === 'lamina' && esHabladorMetalico(detalle.aviso.id)) mostrarLaminasDeMesa();
       actualizarFilas();
       if (selector.hidden) anadir.focus({ preventScroll: true });
     };
     mas.onclick = () => {
       seleccion.informacion[formato] = (seleccion.informacion[formato] ?? 0) + 1;
+      if (formato === 'lamina' && esHabladorMetalico(detalle.aviso.id)) mostrarLaminasDeMesa();
       actualizarFilas();
       if (mas.disabled) menos.focus({ preventScroll: true });
     };
@@ -11193,6 +11199,52 @@ function detectarCarasDeArte(modelo, cantidad) {
   });
 }
 
+function esHabladorMetalico(id) {
+  return PRODUCTOS[id].tipo === 'mesa' && /^5411(?:-|$)/.test(id) && id !== '5411-2';
+}
+
+function crearImanesDeMesa(id, ancho, alto, margen, escala = 1) {
+  const grupo = new THREE.Group();
+  const x = ancho / 2 - margen / escala;
+  const y = alto / 2 - margen / escala;
+  const puntos = [[-x, -y], [-x, y], [x, -y], [x, y]];
+  if (id === '5411-5') {
+    puntos.push(...(alto >= ancho ? [[-x, 0], [x, 0]] : [[0, -y], [0, y]]));
+  }
+  const geometria = new THREE.CylinderGeometry(0.0025, 0.0025, 0.003, 24);
+  geometria.rotateX(Math.PI / 2);
+  geometria.scale(1 / escala, 1 / escala, 1);
+  for (const [x, y] of puntos) {
+    const iman = new THREE.Mesh(geometria, herraje);
+    iman.name = 'Imán de neodimio Ø5 × 3';
+    iman.position.set(x, y, 0.0015);
+    grupo.add(iman);
+  }
+  return grupo;
+}
+
+function instalarImanesDeMesa(aviso, modelo, caras) {
+  for (const [indiceCara, semilla] of caras.entries()) {
+    const cara = ajustarCara(aviso, semilla, modelo);
+    if (!cara) continue;
+    const { centro, normal, ancho, alto } = cara;
+    const grupo = crearImanesDeMesa(aviso.id, ancho, alto, 0.010);
+    orientarGrupoDeCara(grupo, centro, normal);
+    grupo.userData.imanesDeCara = indiceCara;
+    modelo.add(grupo);
+  }
+}
+
+function actualizarImanesDeMesa(modelo) {
+  const carasCubiertas = new Set(modelo.children.filter(grupo => grupo.visible && grupo.userData.imanesSobreLamina)
+    .map(grupo => grupo.userData.indiceCara));
+  for (const grupo of modelo.children) {
+    if (grupo.userData.imanesDeCara !== undefined) {
+      grupo.visible = !carasCubiertas.has(grupo.userData.imanesDeCara);
+    }
+  }
+}
+
 const baseOvalada = { 'ovalado-grande': 0.150, 'ovalado-estandar': 0.1422 };
 const carasAjustadas = new WeakMap();
 function azimutFrontal(aviso, normal) {
@@ -11223,15 +11275,15 @@ function elegirCaraDeArte(aviso, tablero) {
   return ajuste && { ...ajuste, azimut };
 }
 
-function ajustarCara(aviso, semilla) {
+function ajustarCara(aviso, semilla, modelo = aviso.modelo) {
   const [x, y, z, nx, ny, nz] = semilla;
   const punto = new THREE.Vector3(x, y, z);
   const normal = new THREE.Vector3(nx, ny, nz).normalize();
   if (!carasAjustadas.has(semilla)) {
-    carasAjustadas.set(semilla, ajustarCaraDeArte(aviso.modelo, punto, normal, baseOvalada[aviso.id]));
+    carasAjustadas.set(semilla, ajustarCaraDeArte(modelo, punto, normal, baseOvalada[aviso.id]));
   }
   const ajuste = carasAjustadas.get(semilla);
-  return ajuste && { ...ajuste, normal };
+  return ajuste && { ...ajuste, normal, semilla };
 }
 
 const mascotaImpresion = new Image();
@@ -11604,13 +11656,17 @@ function colocarSelectorRelieve(enVista) {
 }
 
 function retirarGrupoDeArte(arte) {
-  arte.grupo.parent.remove(arte.grupo);
+  const modelo = arte.grupo.parent;
+  modelo.remove(arte.grupo);
+  if (arte.grupo.userData.imanesSobreLamina) actualizarImanesDeMesa(modelo);
+  const geometrias = new Set();
   const materiales = new Set();
   arte.grupo.traverse(objeto => {
     if (!objeto.isMesh) return;
-    objeto.geometry.dispose();
-    for (const material of [objeto.material].flat()) materiales.add(material);
+    geometrias.add(objeto.geometry);
+    for (const material of [objeto.material].flat()) if (material !== herraje) materiales.add(material);
   });
+  for (const geometria of geometrias) geometria.dispose();
   for (const material of materiales) {
     material.map?.dispose();
     material.dispose();
@@ -11618,9 +11674,28 @@ function retirarGrupoDeArte(arte) {
 }
 
 function retirarArteTableros() {
+  for (const arte of detalle?.laminasDeMesa ?? []) retirarGrupoDeArte(arte);
   for (const seleccion of Object.values(detalle?.tableros ?? {})) {
     for (const arte of seleccion.artes) retirarGrupoDeArte(arte);
   }
+}
+
+function mostrarLaminasDeMesa() {
+  const { aviso } = detalle;
+  const cara = elegirCaraDeArte(aviso);
+  if (!cara) return;
+  retirarArte();
+  for (const arte of detalle.laminasDeMesa ?? []) retirarGrupoDeArte(arte);
+  const semilla = detalle.primeraLaminaDeMesa ?? cara.semilla;
+  const orden = [semilla, ...aviso.carasDeArte.filter(otra => otra !== semilla)];
+  const cantidad = detalle.informacion.lamina;
+  detalle.primeraLaminaDeMesa = cantidad ? semilla : undefined;
+  detalle.laminasDeMesa = orden.slice(0, cantidad).map(semilla => {
+    const cara = ajustarCara(aviso, semilla);
+    const arte = crearArte(aviso, 'lamina', cara, null, detalle);
+    poblarArte(arte, cara, false);
+    return arte;
+  });
 }
 
 function actualizarColorArte(tablero, formato, pintar) {
@@ -11656,7 +11731,7 @@ function distribuirArtes(aviso, cara, tablero, seleccion, formatos) {
   const derecha = new THREE.Vector3(0, 1, 0).cross(cara.normal).normalize();
   // Distribuye los ejemplos por el tablero cuando se combinan varios acabados.
   return formatos.map((formato, indice) => {
-    const arte = crearArte(formato, cara, tablero, seleccion, aviso.modelo);
+    const arte = crearArte(aviso, formato, cara, tablero, seleccion);
     const fila = Math.floor(indice / columnas);
     const elementosEnFila = Math.min(columnas, cantidad - fila * columnas);
     arte.grupo.position.addScaledVector(derecha, (indice % columnas - (elementosEnFila - 1) / 2) * cara.ancho / columnas);
@@ -11702,6 +11777,8 @@ function retirarArte() {
     }
     delete detalle.arte;
     if (!arte.tablero) colocarSelectorRelieve(false);
+    for (const lamina of detalle.laminasDeMesa ?? []) lamina.grupo.visible = true;
+    if (detalle.laminasDeMesa) actualizarImanesDeMesa(detalle.aviso.modelo);
   }
   ocultarGloboDeArte();
   ficha.dataset.vistaArte = false;
@@ -11737,7 +11814,11 @@ function mostrarArte(formato, tablero = null) {
   }
   const seleccion = tablero ? detalle.tableros[tablero] : detalle;
   if (tablero) for (const seleccionado of seleccion.artes) seleccionado.grupo.visible = false;
-  const arte = crearArte(formato, cara, tablero, seleccion);
+  const arte = crearArte(detalle.aviso, formato, cara, tablero, seleccion);
+  for (const lamina of detalle.laminasDeMesa ?? []) {
+    if (lamina.grupo.userData.indiceCara === arte.grupo.userData.indiceCara) lamina.grupo.visible = false;
+  }
+  if (detalle.laminasDeMesa) actualizarImanesDeMesa(detalle.aviso.modelo);
   detalle.arte = arte;
   const { azimut } = cara;
   ficha.dataset.vistaArte = true;
@@ -11765,16 +11846,22 @@ function mostrarArte(formato, tablero = null) {
   });
 }
 
-function crearArte(formato, cara, tablero, seleccion, modelo = detalle.aviso.modelo) {
+function crearArte(aviso, formato, cara, tablero, seleccion) {
   const { centro, normal } = cara;
   const grupo = new THREE.Group();
+  orientarGrupoDeCara(grupo, centro, normal);
+  grupo.position.addScaledVector(normal, 0.00045);
+  grupo.userData.esArte = true;
+  if (esHabladorMetalico(aviso.id)) grupo.userData.indiceCara = aviso.carasDeArte.indexOf(cara.semilla);
+  aviso.modelo.add(grupo);
+  return { formato, grupo, normal, tablero, seleccion };
+}
+
+function orientarGrupoDeCara(grupo, centro, normal) {
   const derecha = new THREE.Vector3(0, 1, 0).cross(normal).normalize();
   const arriba = normal.clone().cross(derecha);
   grupo.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(derecha, arriba, normal));
-  grupo.position.copy(centro).addScaledVector(normal, 0.00045);
-  grupo.userData.esArte = true;
-  modelo.add(grupo);
-  return { formato, grupo, normal, tablero, seleccion };
+  grupo.position.copy(centro);
 }
 
 function poblarArte(arte, cara, vistaPrevia, aviso = detalle.aviso) {
@@ -11847,6 +11934,13 @@ function poblarArte(arte, cara, vistaPrevia, aviso = detalle.aviso) {
       lamina.position.z = 0.0005;
       const sombra = sombraLamina(anchoLamina, altoLamina, radio);
       grupo.add(sombra, lamina);
+      if (esHabladorMetalico(aviso.id)) {
+        const imanes = crearImanesDeMesa(aviso.id, anchoLamina, altoLamina, 0.006, grupo.scale.x);
+        imanes.position.z = 0.0005;
+        lamina.add(imanes);
+        grupo.userData.imanesSobreLamina = true;
+        actualizarImanesDeMesa(grupo.parent);
+      }
       if (vistaPrevia && !reducida.matches) {
         arte.lamina = lamina;
         arte.sombra = sombra;
@@ -11934,12 +12028,14 @@ async function miniaturaDeAviso(entrada, original) {
   modelo.traverse(malla => {
     if (malla.material === original.pintura) malla.material = pintura;
   });
-  const aviso = { id: entrada.id, modelo, pintura, color: PALETA.indexOf(coloresPorId.get(entrada.color)) };
+  const aviso = { id: entrada.id, modelo, pintura, carasDeArte: original.carasDeArte,
+    color: PALETA.indexOf(coloresPorId.get(entrada.color)) };
   pintarAviso(aviso, true);
   const escena = new THREE.Scene();
   escena.environment = estudioCalle;
   escena.background = new THREE.Color('#f5f5f5');
   escena.add(modelo);
+  if (esHabladorMetalico(entrada.id)) actualizarImanesDeMesa(modelo);
 
   const caras = original.carasDeArte ?? carasDeArte[entrada.id];
   const frontal = (entrada.id === 'doble' ? caras.arriba[0] : caras?.[0]) ?? [0, 0, 0, 0, 0, 1];
@@ -11969,6 +12065,14 @@ async function miniaturaDeAviso(entrada, original) {
       const porTablero = distribuirArtes(aviso, cara, tablero, seleccion, formatos);
       artes.push(...porTablero);
       recursos.push(...porTablero.map(arte => poblarArte(arte, cara, false, aviso)));
+      if (esHabladorMetalico(entrada.id) && seleccionadas.find(opcion => opcion.formato === 'lamina')?.cantidad >= 2) {
+        const reverso = ajustarCara(original, caras[1]);
+        if (reverso) {
+          const arte = crearArte(aviso, 'lamina', reverso, null, seleccion);
+          artes.push(arte);
+          recursos.push(poblarArte(arte, reverso, false, aviso));
+        }
+      }
     }
     await Promise.all(recursos);
     if (!carrito.includes(entrada)) return;
