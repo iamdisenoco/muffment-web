@@ -8,6 +8,12 @@ import { ProductRain } from "./ProductRain";
 // Misma paleta que Hero.tsx (LETTER_COLORS).
 const LETTER_COLORS = ["#ff6b35", "#f9c80e", "#06d6a0", "#ef476f", "#4cc9f0"];
 
+// «MUFFMENT» lleva cada letra de un color fijo, ciclando la paleta en orden.
+const MUFFMENT_COLORS = Array.from(
+  { length: "MUFFMENT".length },
+  (_, i) => LETTER_COLORS[i % LETTER_COLORS.length],
+);
+
 const TITLE = "Welcome to MUFFMENT World";
 
 // Pseudoaleatorio determinista (mismo resultado en servidor y cliente → sin
@@ -20,7 +26,7 @@ function seeded(n: number) {
 type LetterProps = {
   char: string;
   index: number; // índice global en el título, para que cada letra tenga su desfase
-  color?: string; // color fijo (solo "World")
+  color?: string; // color fijo (solo «MUFFMENT»)
   reduceMotion: boolean;
 };
 
@@ -154,15 +160,15 @@ export function WorldHero() {
             <Word text="to" startIndex={8} reduceMotion={reduceMotion} />
           </span>
           <span className="block">
-            <Word text="MUFFMENT" startIndex={11} reduceMotion={reduceMotion} />
-          </span>
-          <span className="block">
             <Word
-              text="World"
-              startIndex={20}
-              colors={LETTER_COLORS}
+              text="MUFFMENT"
+              startIndex={11}
+              colors={MUFFMENT_COLORS}
               reduceMotion={reduceMotion}
             />
+          </span>
+          <span className="block">
+            <Word text="World" startIndex={20} reduceMotion={reduceMotion} />
           </span>
         </motion.h1>
 
