@@ -3,6 +3,13 @@ Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 
 Entrega: bundle /tmp/encargo-04-pago-bold.bundle (origin/claude/mundo-tienda..HEAD)
          e informe /tmp/encargo-04-informe.md
 
+ANTES DE EMPEZAR (arreglo pendiente del encargo 02)
+- Las pruebas de src/lib/tienda/*.test.ts no corren con un comando del proyecto: no hay
+  script «test» en package.json y con «node --test --experimental-strip-types» falla la
+  importación sin extensión. Agrega un script «test» que corra todas las pruebas del
+  proyecto con Node 22 sin instalar paquetes globales (ajusta las importaciones de los
+  tests o usa una dependencia de desarrollo ya presente), y que «npm test» pase.
+
 REGLAS DURAS
 - Solo modo pruebas. Ninguna llave escrita en el código, en el repo ni en el informe.
 - La llave secreta (BOLD_SECRET_KEY) solo se usa en el servidor. En el navegador solo va la
