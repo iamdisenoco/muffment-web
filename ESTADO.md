@@ -1,0 +1,49 @@
+# ESTADO — Tienda MUFFMENT (tarea #1391 de cerebro.tareas)
+
+Actualizado: 2026-12-01 · Fase: **estudio terminado, plan listo para Jon. No se ha tocado código ni producción.**
+
+## Plan para Jon (corto, sin jerga)
+
+1. **Lo de Bold que ya hay:** la web ya tiene carrito, formulario de datos y un botón «Pagar» con Bold, y las llaves de Bold ya están guardadas en Vercel. Sirve como base, pero hay que arreglar tres cosas antes de cobrar: el precio lo calcula el navegador (alguien podría cambiarlo), el aviso de pago aprobado no se guarda en ningún lado, y el envío sale de una tabla fija, no de una cotización real.
+2. **Bloque 1 – Showroom idéntico en la web:** pasar el «Mundo MUFFMENT» tal cual el artefacto y comparar capturas lado a lado en celular y computador.
+3. **Bloque 2 – Carrito con datos:** «agregar al carrito» desde el showroom, y en el carrito nombre, cédula, teléfono, correo y dirección.
+4. **Bloque 3 – Envío cotizado con Envía:** desde Medellín a la ciudad del cliente; ya probé la conexión y responde (ej.: Medellín→Bogotá $33.590 con Coordinadora).
+5. **Bloque 4 – Pago Bold en modo pruebas:** con tarjetas de prueba, sin cobros reales.
+6. **Bloque 5 – Pedido guardado y aviso a Jon:** tabla nueva de pedidos web en Supabase (te muestro el diseño antes de crearla) y aviso cuando entre un pago.
+
+**Lo que necesito de ti, en este orden:**
+1. Permiso para que esta sesión lea el repositorio del showroom (sim-equipo); hoy está bloqueado y sin eso no puedo empezar el bloque 1.
+2. Peso y medidas de la caja plana de cada producto (si no los tienes, propongo valores y los marco «por confirmar»).
+3. Para el bloque 4: entrar a tu panel de Bold y sacar las **llaves de pruebas** (te doy los pasos uno a uno ese día).
+
+---
+
+## Detalle técnico (para las sesiones)
+
+### Qué hay de Bold en el repo
+- `src/app/carrito/page.tsx`: checkout en una página. Formulario (nombre, email, teléfono, ciudad, dirección, notas), envío por tabla fija (`src/lib/shipping.ts`, Medellín vs. nacional por tamaño), botón propio que carga `boldPaymentButton.js` y llama `new BoldCheckout({...}).open()`. Redirige a `/gracias`.
+- `src/app/api/bold/sign/route.ts`: firma SHA-256 `{orderId}{amount}{currency}{BOLD_SECRET_KEY}` en servidor. Fórmula correcta según la doc.
+- `src/app/api/bold/webhook/route.ts`: verifica HMAC-SHA256(base64(body)) contra `x-bold-signature`, pero **solo si el encabezado viene** (sin encabezado acepta todo) y solo hace `console.log`.
+- `src/app/gracias/page.tsx`: lee `bold-tx-status` de la URL y vacía el carrito (no verifica nada en servidor).
+- Vercel (proyecto `muffment-web`): `NEXT_PUBLIC_BOLD_API_KEY` y `BOLD_SECRET_KEY` existen en **production** y **development**; **no en preview**. No se sabe si son de pruebas o de producción (no se descifraron).
+
+### Huecos a cerrar (bloques 4–5)
+1. El monto lo manda el navegador a `/api/bold/sign` → el servidor debe recalcular total = precios del catálogo + cotización Envía, y crear el `orderId`.
+2. Webhook: rechazar si falta la firma; guardar pedido; deduplicar por `payment_id`.
+3. En modo pruebas Bold **no envía webhooks** → confirmar el pago con la API de consulta (`GET https://payments.api.bold.co/v2/payment-voucher/{orderId}`, header `Authorization: x-api-key <llave de identidad>`), al volver a `/gracias` y como respaldo.
+4. Llaves de pruebas como variables de **preview** en Vercel (no tocar las de producción).
+
+### Fuentes Bold (leídas 2026-12-01, «Last updated Nov 18, 2026»)
+- Botón y firma de integridad: https://developers.bold.co/pagos-en-linea/boton-de-pagos/integracion-manual/integracion-manual
+- Llaves (identidad pública / secreta, par de pruebas y de producción): https://developers.bold.co/pagos-en-linea/llaves-de-integracion
+- Modo pruebas y tarjetas (VISA aprobada 4111111111111111, rechazada 4970110000000062): https://developers.bold.co/pagos-en-linea/boton-de-pagos/ambiente-pruebas
+- Webhook (CloudEvents, SALE_APPROVED…, HMAC de base64 del cuerpo, responder 200 en <2 s): https://developers.bold.co/webhook
+- Consulta de estado (payment_status: APPROVED, REJECTED, PENDING…): https://developers.bold.co/pagos-en-linea/boton-de-pagos/consulta-de-transacciones
+- Sin confirmar: que en pruebas la llave del HMAC sea cadena vacía (solo apareció en un resumen; el código actual lo asume).
+
+### Envía
+- `POST https://api.envia.com/ship/rate/` responde 200 con la credencial del entorno. Prueba: Medellín (05001000) → Bogotá (11001000), caja 120×60×10 cm, 15 kg → Coordinadora Ground $33.590 (incluye seguro $6.200), día siguiente. Pesos/medidas usados son de ejemplo.
+
+### Bloqueos
+- **Repo del showroom** (`iamdisenoco/iamdisenoco-sim-equipo`, rama `claude/showroom-vecindario`): agregarlo a esta sesión fue denegado por permisos. Bloque 1 no puede empezar sin leerlo.
+- La tarea del encargo figura como #1390, pero en `cerebro.tareas` es la **#1391** (id 859e134b-…); la #1369 es el showroom.
