@@ -2,25 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 
+import { campos, validarDatos, type Campo, type Datos } from "@/lib/tienda/datos-envio";
 import municipios from "@/lib/tienda/municipios.json";
 
 const clave = "muffment.tienda.datos-envio.v1";
-const campos = [
-  { id: "nombre", label: "Nombre completo", autoComplete: "name" },
-  { id: "documento", label: "Cédula o NIT", inputMode: "numeric" },
-  { id: "celular", label: "Celular", type: "tel", autoComplete: "tel" },
-  { id: "correo", label: "Correo", type: "email", autoComplete: "email" },
-  { id: "departamento", label: "Departamento", autoComplete: "address-level1" },
-  { id: "ciudad", label: "Ciudad o municipio", autoComplete: "address-level2" },
-  { id: "direccion", label: "Dirección", autoComplete: "street-address" },
-  { id: "barrio", label: "Barrio", autoComplete: "address-level3" },
-  { id: "codigoPostal", label: "Código postal", autoComplete: "postal-code", inputMode: "numeric" },
-  { id: "indicaciones", label: "Indicaciones (opcional)" },
-] as const;
-
-type Campo = (typeof campos)[number]["id"];
-export type Datos = Partial<Record<Campo, string>>;
-
 export function leerDatos(): Datos {
   try {
     const valor = JSON.parse(sessionStorage.getItem(clave) ?? "{}");
@@ -41,32 +26,12 @@ export function leerDatos(): Datos {
   }
 }
 
-function validar(datos: Datos): Datos {
-  const errores: Datos = {};
-  for (const { id, label } of campos) {
-    if (id !== "indicaciones" && !datos[id]?.trim()) errores[id] = `Completa el campo «${label}».`;
-  }
-  if (datos.documento?.trim() && !/^\d+(?:[.\s]\d+)*(?:-\d)?$/.test(datos.documento.trim())) {
-    errores.documento = "Ingresa una cédula o NIT válido.";
-  }
-  if (datos.celular?.trim() && !/^(?:\+57)?3\d{9}$/.test(datos.celular.replace(/[\s()-]/g, ""))) {
-    errores.celular = "Ingresa un celular colombiano de 10 dígitos.";
-  }
-  if (datos.correo?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) {
-    errores.correo = "Ingresa un correo válido.";
-  }
-  if (datos.codigoPostal?.trim() && !/^\d{6}$/.test(datos.codigoPostal.trim())) {
-    errores.codigoPostal = "Ingresa un código postal de 6 dígitos.";
-  }
-  return errores;
-}
-
 export function DatosEnvio({ datos, onChange }: { datos: Datos; onChange: (datos: Datos) => void }) {
   const departamento = municipios.departamentos.find(({ codigo }) => codigo === datos.departamento);
   const [validado, setValidado] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState(false);
-  const errores = validado ? validar(datos) : {};
+  const errores = validado ? validarDatos(datos) : {};
 
   function actualizar(id: Campo, valor: string) {
     const siguientes = { ...datos, [id]: valor };
@@ -84,7 +49,7 @@ export function DatosEnvio({ datos, onChange }: { datos: Datos; onChange: (datos
   function revisar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setValidado(true);
-    const pendientes = validar(datos);
+    const pendientes = validarDatos(datos);
     const primero = campos.find(({ id }) => pendientes[id]);
     if (primero) {
       document.getElementById(`envio-${primero.id}`)?.focus();

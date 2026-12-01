@@ -29,10 +29,6 @@ import {
 
 /* ── PortalTooltip — idéntico a /colores ── */
 function PortalTooltip({ color, anchor }: { color: Color; anchor: { x: number; y: number } }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-
   return createPortal(
     <motion.div
       initial={{ opacity: 0, y: -8, scale: 0.92 }}
@@ -242,7 +238,7 @@ export function ColorMandalaMini({
      no se dispara al pasar rápido entre bolitas overlapping. */
   useEffect(() => {
     const handleGlobalMouseOut = (e: MouseEvent) => {
-      if (!e.relatedTarget && !(e as any).toElement) {
+      if (!e.relatedTarget && !(e as MouseEvent & { toElement?: EventTarget | null }).toElement) {
         if (cleanupTimeoutRef.current) clearTimeout(cleanupTimeoutRef.current);
         setActiveId(null);
       }

@@ -1,13 +1,9 @@
 import { armarPaquetes } from "@/lib/tienda/cajas";
 import { cotizarEnvio } from "@/lib/tienda/envia";
-import municipios from "@/lib/tienda/municipios.json";
+import { texto, validarDestino } from "@/lib/tienda/datos-envio";
 import { cotizarCarrito } from "@/lib/tienda/precios";
 
 const errorEnvio = "No pudimos cotizar el envío";
-
-function texto(valor: unknown) {
-  return typeof valor === "string" ? valor.trim() : "";
-}
 
 export async function POST(request: Request) {
   const cuerpo = await request.json().catch(() => null);
@@ -20,13 +16,8 @@ export async function POST(request: Request) {
   const direccion = texto(cuerpo.destino?.direccion);
   const barrio = texto(cuerpo.destino?.barrio);
   const codigoPostal = texto(cuerpo.destino?.codigoPostal);
-  const zona = municipios.departamentos.find(({ codigo }) => codigo === departamento);
-  if (!zona?.municipios.some(([codigo]) => codigo === ciudad)) {
-    return Response.json({ error: "Selecciona una ciudad o municipio válido para el departamento." }, { status: 422 });
-  }
-  if (!direccion || !barrio || !/^\d{6}$/.test(codigoPostal) || !codigoPostal.startsWith(ciudad.slice(0, 2))) {
-    return Response.json({ error: "Completa la dirección y el barrio e ingresa un código postal válido del departamento." }, { status: 422 });
-  }
+  const errorDestino = validarDestino({ departamento, ciudad, direccion, barrio, codigoPostal });
+  if (errorDestino) return Response.json({ error: errorDestino }, { status: 422 });
 
   const apiKey = process.env.ENVIA_API_KEY?.trim();
   if (!apiKey) return Response.json({ error: errorEnvio }, { status: 503 });

@@ -53,11 +53,9 @@ export function ProductDetailSection({ product, colorPrefix }: Props) {
     colorPrefix && selectedColor
       ? `/img/products/colors/${colorPrefix}-${selectedColor.id}.jpg`
       : product.hero;
-  const [heroError, setHeroError] = useState(false);
-  // Reset error al cambiar de imagen target.
-  useEffect(() => setHeroError(false), [dynamicHero]);
+  const [heroConError, setHeroConError] = useState<string>();
   // La imagen efectiva: hero default si el dynamic falló cargar.
-  const heroToShow = heroError ? product.hero : dynamicHero;
+  const heroToShow = heroConError === dynamicHero ? product.hero : dynamicHero;
 
   const images = [heroToShow, ...(product.gallery ?? [])];
   const activeImg = images[activeIdx] ?? images[0];
@@ -238,7 +236,7 @@ export function ProductDetailSection({ product, colorPrefix }: Props) {
                           // (404 — productos sin variantes generadas),
                           // fallback al hero default del producto.
                           if (activeIdx === 0 && activeImg !== product.hero) {
-                            setHeroError(true);
+                            setHeroConError(dynamicHero);
                           }
                         }}
                       />
@@ -363,6 +361,7 @@ export function ProductDetailSection({ product, colorPrefix }: Props) {
                   <ColorPicker
                     selectedId={selectedColor?.id ?? null}
                     onSelect={(c) => {
+                      if (c?.id !== selectedColor?.id) setHeroConError(undefined);
                       setSelectedColor(c);
                       setActiveIdx(0);
                     }}

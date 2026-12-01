@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cotizarCarrito } from "./precios";
+import { cotizarCarrito } from "./precios.ts";
 
 const color = "blanco-mate";
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -23,10 +24,6 @@ import {
 // Recibe (x, y) absolutos en el viewport (calculados con getBoundingClientRect).
 // ─────────────────────────────────────────────────────────────────────────────
 function PortalTooltip({ color, anchor }: { color: Color; anchor: { x: number; y: number } }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-
   return createPortal(
     <motion.div
       initial={{ opacity: 0, y: -8, scale: 0.92 }}
@@ -288,7 +285,7 @@ function CollageWall({ colors }: { colors: Color[] }) {
     const handleGlobalMouseOut = (e: MouseEvent) => {
       // Si el cursor sale por completo del documento (ej. window blur),
       // limpiar todo state.
-      if (!e.relatedTarget && !(e as any).toElement) {
+      if (!e.relatedTarget && !(e as MouseEvent & { toElement?: EventTarget | null }).toElement) {
         if (cleanupTimeoutRef.current) clearTimeout(cleanupTimeoutRef.current);
         setActiveId(null);
       }
@@ -442,14 +439,14 @@ export default function ColoresPage() {
               Encontraste tu color.
               <br /> ¿Vamos por tu aviso?
             </h3>
-            <a
+            <Link
               href="/avisos"
               data-cursor="hover"
               className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-4 text-sm font-medium uppercase tracking-wider text-white backdrop-blur-md transition-all hover:border-white/40 hover:bg-white/20 md:text-base"
             >
               Ver productos
               <span aria-hidden>→</span>
-            </a>
+            </Link>
           </div>
         </section>
       </main>

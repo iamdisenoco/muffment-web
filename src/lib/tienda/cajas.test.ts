@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { armarPaquetes } from "./cajas";
-import { cotizarCarrito } from "./precios";
+import { armarPaquetes } from "./cajas.ts";
+import { cotizarCarrito } from "./precios.ts";
 
 test("Cada aviso va en su caja y declara el valor base del aviso", () => {
   const { lineas } = cotizarCarrito([

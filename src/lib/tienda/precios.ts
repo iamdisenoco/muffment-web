@@ -1,7 +1,7 @@
 import "server-only";
 
-import catalogo from "../../../showroom-fuente/productos.json";
-import { COLORS } from "../../data/colors";
+import catalogo from "../../../showroom-fuente/productos.json" with { type: "json" };
+import { COLORS } from "../../data/colors.ts";
 
 type Producto = {
   nombre: string;

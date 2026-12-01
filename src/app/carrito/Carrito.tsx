@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { useEffect, useState } from "react";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { guardarCarritoShowroom, useCarritoShowroom } from "@/lib/tienda/carrito-showroom";
 import type { RespuestaEnvio } from "@/lib/tienda/envia";
 import type { Cotizacion } from "@/lib/tienda/precios";
-import { formatCOP } from "@/lib/utils";
-import { DatosEnvio, leerDatos, type Datos } from "./DatosEnvio";
+import { formatCOP, whatsappLink } from "@/lib/utils";
+import { validarDatos, type Datos } from "@/lib/tienda/datos-envio";
+import { errorPago, type PagoBold } from "@/lib/tienda/pago";
+import { DatosEnvio, leerDatos } from "./DatosEnvio";
+
+type CheckoutBold = new (datos: Omit<PagoBold, "amount"> & { amount: string }) => { open(): void };
 
 function mostrarPrecio(valor: number) {
   return formatCOP(valor).replace(/\s/g, "");
@@ -15,7 +20,17 @@ function mostrarPrecio(valor: number) {
 
 type Respuesta = { carrito: unknown[]; cotizacion?: Cotizacion; error?: string };
 
-export function Carrito() {
+function MensajePago({ mensaje }: { mensaje: string }) {
+  return (
+    <p role="alert" className="mt-3 text-sm">
+      {mensaje === errorPago
+        ? <>No pudimos iniciar el pago, <a className="underline underline-offset-4" href={whatsappLink("Hola MUFFMENT, necesito ayuda con el pago de mi pedido.")} target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a></>
+        : mensaje}
+    </p>
+  );
+}
+
+export function Carrito({ pagoDisponible }: { pagoDisponible: boolean }) {
   const carrito = useCarritoShowroom();
   const [respuesta, setRespuesta] = useState<Respuesta>();
   const [datos, setDatos] = useState<Datos>(leerDatos);
@@ -28,9 +43,13 @@ export function Carrito() {
     barrio?.trim() && /^\d{6}$/.test(codigoPostal?.trim() ?? "")
     ? JSON.stringify({ carrito, destino: { departamento, ciudad, direccion: direccion.trim(), barrio: barrio.trim(), codigoPostal: codigoPostal?.trim() } })
     : "";
+  const [revisionEnvio, setRevisionEnvio] = useState(0);
+  const [abriendoPago, setAbriendoPago] = useState(false);
+  const [errorAlPagar, setErrorAlPagar] = useState("");
+  const [scriptListo, setScriptListo] = useState(false);
   const envioVigente = envio?.solicitud === solicitud ? envio.respuesta : undefined;
   const opciones = envioVigente && "opciones" in envioVigente ? envioVigente.opciones : undefined;
-  const elegida = opciones?.find(({ id }) => seleccion?.respuesta === envioVigente && seleccion?.id === id) ?? opciones?.[0];
+  const elegida = opciones?.find(({ id }) => seleccion?.respuesta === envioVigente && seleccion?.id === id) ?? (revisionEnvio === 0 ? opciones?.[0] : undefined);
   const [errorGuardar, setErrorGuardar] = useState("");
 
   useEffect(() => {
@@ -89,15 +108,16 @@ export function Carrito() {
       clearTimeout(espera);
       controlador.abort();
     };
-  }, [solicitud]);
+  }, [solicitud, revisionEnvio]);
 
   if (carrito === null) return <p role="status">Cargando carrito…</p>;
 
   if (!carrito.length) {
     return (
       <section className="border-y border-cobalt/20 py-10 md:py-14">
-        <p className="mb-6 text-xl">Tu carrito está vacío.</p>
-        <Link href="/mundo" prefetch={false} className="inline-flex rounded-full bg-cobalt px-6 py-3 font-semibold text-cream">
+        <p className="text-xl">Tu carrito está vacío.</p>
+        {!pagoDisponible && <MensajePago mensaje={errorPago} />}
+        <Link href="/mundo" prefetch={false} className="mt-6 inline-flex rounded-full bg-cobalt px-6 py-3 font-semibold text-cream">
           Ver productos
         </Link>
       </section>
@@ -114,6 +134,48 @@ export function Carrito() {
       setErrorGuardar("No pudimos quitar el aviso. Intenta de nuevo.");
     }
   }
+
+  async function continuarAlPago() {
+    if (!elegida || !pagoDisponible || abriendoPago || Object.keys(validarDatos(datos)).length) return;
+
+    setAbriendoPago(true);
+    setErrorAlPagar("");
+    try {
+      const { nombre, documento, celular, correo, indicaciones } = datos;
+      const respuesta = await fetch("/api/pago/crear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          carrito: avisos,
+          cliente: { nombre, documento, celular, correo },
+          destino: { departamento, ciudad, direccion, barrio, codigoPostal, indicaciones },
+          opcionEnvioId: elegida.id,
+        }),
+      });
+      if (!respuesta.ok) {
+        const resultado = await respuesta.json();
+        setErrorAlPagar(resultado.error || errorPago);
+        if (resultado.volverAElegirEnvio) {
+          setSeleccion(undefined);
+          setEnvio(undefined);
+          setRevisionEnvio((revision) => revision + 1);
+        }
+        return;
+      }
+
+      const pago: PagoBold = await respuesta.json();
+      const BoldCheckout = (window as Window & { BoldCheckout?: CheckoutBold }).BoldCheckout;
+      if (!BoldCheckout) throw new Error("La biblioteca de Bold no está disponible.");
+      new BoldCheckout({ ...pago, amount: String(pago.amount) }).open();
+    } catch {
+      setErrorAlPagar(errorPago);
+    } finally {
+      setAbriendoPago(false);
+    }
+  }
+
+  const mensajePago = pagoDisponible ? errorAlPagar : errorPago;
+  const datosValidos = !Object.keys(validarDatos(datos)).length;
 
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-16">
@@ -193,10 +255,24 @@ export function Carrito() {
             </fieldset>
           )}
         </section>
-        <button type="button" disabled aria-describedby="pago-pendiente" className="w-full cursor-not-allowed rounded-full bg-cream/20 px-4 py-3 font-semibold">
-          Continuar al pago
+        {/* https://developers.bold.co/pagos-en-linea/boton-de-pagos/integracion-manual/integracion-personalizada */}
+        {pagoDisponible && (
+          <Script src="https://checkout.bold.co/library/boldPaymentButton.js"
+            onReady={() => {
+              setScriptListo(true);
+              setErrorAlPagar("");
+            }}
+            onError={() => setErrorAlPagar(errorPago)} />
+        )}
+        <button type="button" onClick={continuarAlPago}
+          disabled={!datosValidos || !elegida || !pagoDisponible || !scriptListo || abriendoPago}
+          aria-busy={abriendoPago} aria-describedby="pago-seguro plazo-pedido"
+          className="w-full rounded-full bg-cream px-4 py-3 font-semibold text-cobalt enabled:hover:bg-white disabled:cursor-not-allowed disabled:bg-cream/20 disabled:text-cream">
+          {abriendoPago ? "Preparando el pago…" : "Continuar al pago"}
         </button>
-        <p id="pago-pendiente" className="mt-2 text-center text-sm">El pago se habilita en el siguiente paso</p>
+        {mensajePago && <div className="text-center"><MensajePago mensaje={mensajePago} /></div>}
+        <p id="pago-seguro" className="mt-3 text-center text-sm font-semibold">Pago seguro con Bold</p>
+        <p id="plazo-pedido" className="mt-1 text-center text-sm text-cream/85">Bajo pedido: entrega aproximada en 4 semanas</p>
       </aside>
     </div>
   );

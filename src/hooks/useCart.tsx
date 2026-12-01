@@ -64,6 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Hidrata el estado desde el almacenamiento del navegador tras SSR.
       if (stored) setItems(JSON.parse(stored));
     } catch {
       // ignore
