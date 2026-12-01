@@ -1,0 +1,67 @@
+ENCARGO 03 · Cotización del envío con Envía (origen Medellín)
+Repo: muffment-web · Rama: claude/mundo-tienda (sobre lo último, después del 02)
+Entrega: bundle /tmp/encargo-03-envio-envia.bundle (origin/claude/mundo-tienda..HEAD)
+         e informe /tmp/encargo-03-informe.md
+
+CONTEXTO
+En /carrito (encargo 02) el cliente llena departamento, ciudad y dirección. Ahora hay que
+cotizar el envío real con la API de Envía y sumarlo al total. Origen: MUFFMENT, Medellín,
+Antioquia. Cada aviso viaja en su propia caja plana (un paquete por aviso; letras, láminas y
+adhesivos van dentro de la caja de su aviso, no suman paquete).
+
+API (probada desde este entorno el 1-dic):
+- POST https://api.envia.com/ship/rate/  con Authorization: Bearer <ENVIA_API_KEY>.
+  Cuerpo que funcionó (Medellín → Bogotá, devolvió Coordinadora Ground $33.590):
+  {"origin":{"name":"MUFFMENT","company":"MUFFMENT","phone":"3000000000","street":"Calle 10",
+   "number":"40","district":"El Poblado","city":"05001000","state":"AN","country":"CO",
+   "postalCode":"050021"},
+   "destination":{"name":"Cliente","phone":"3000000000","street":"Carrera 7","number":"72",
+   "district":"Chapinero","city":"11001000","state":"DC","country":"CO","postalCode":"110221"},
+   "packages":[{"content":"Aviso","amount":1,"type":"box","weight":15,"insurance":0,
+   "declaredValue":500000,"weightUnit":"KG","lengthUnit":"CM",
+   "dimensions":{"length":120,"width":60,"height":10}}],
+   "shipment":{"carrier":"coordinadora","type":1}}
+  La ciudad va como código DANE de 5 dígitos + «000» (Medellín 05001 → "05001000").
+- GET https://queries.envia.com/state?country_code=CO → departamentos con code_2_digits.
+- GET https://queries.envia.com/available-carrier/CO/0 → transportadoras disponibles
+  (fedex, coordinadora, serviEntrega, interRapidisimo, tcc, …).
+- Revisa la documentación oficial (https://docs.envia.com) para: cómo cotizar varias
+  transportadoras (una llamada por transportadora está bien), qué campos son obligatorios en
+  Colombia y si hay un endpoint para buscar municipios. Si no hay buscador de municipios,
+  incluye un JSON estático de municipios de Colombia con código DANE (fuente pública DANE /
+  datos.gov.co; cita la URL en el archivo) para el selector de ciudad.
+- En Vercel la llave irá en la variable de entorno ENVIA_API_KEY (no existe todavía; la pone
+  la orquestadora). En el código, léela de process.env.ENVIA_API_KEY; si falta, responde un
+  error claro «No pudimos cotizar el envío» sin romper la página. NUNCA escribas una llave.
+  Para probar aquí, la red de este entorno inyecta la credencial: manda «Bearer dummy».
+
+OBJETIVO
+1. src/lib/tienda/cajas.ts: tabla de caja plana por producto (largo, ancho, alto en cm, peso
+   en kg) tomada de ESTADO.md, sección «Propuesta: caja plana por producto», marcada en un
+   comentario como POR CONFIRMAR CON JON. Una función que, a partir de las líneas calculadas
+   por precios.ts (encargo 02), arme la lista de paquetes (uno por aviso, declaredValue = valor
+   del aviso).
+2. POST /api/envio/cotizar: recibe el carrito crudo (como /api/pago/cotizar) + destino
+   (departamento code_2_digits, código DANE de la ciudad, dirección, barrio). Recalcula las
+   líneas en el servidor, arma los paquetes y cotiza en Envía con coordinadora, serviEntrega,
+   interRapidisimo y tcc (en paralelo, con tiempo límite de 10 s por llamada). Devuelve las
+   opciones válidas ordenadas por precio (transportadora, servicio, precio total COP,
+   días estimados) y marca la más barata. Si ninguna responde, error claro.
+   Nunca confíes en un precio de envío que venga del navegador: el pago (encargo 04) volverá
+   a cotizar en el servidor y tomará la opción elegida por su identificador.
+3. /carrito: selector de departamento (de queries.envia.com/state o JSON estático) y de
+   municipio (DANE), y al completar dirección muestra las opciones de envío; el cliente elige
+   una (por defecto la más barata). El total = avisos + envío. Estados: cargando, error con
+   «escríbenos por WhatsApp», sin opciones.
+
+NO TOCAR
+public/mundo/index.html, showroom-fuente/, /api/bold/*, variables de entorno reales.
+
+CÓMO PROBARLO (Playwright obligatorio)
+- tsc, eslint, tests (agrega uno para cajas.ts) y npm run build sin errores.
+- next start -p 4000. Con un carrito de Plegable Grande + Aviso de Pared Cuad: cotizar a
+  Bogotá (DC, 11001), Cali (VC, 76001) y Medellín (AN, 05001). Guarda en el informe las
+  respuestas resumidas (transportadora, precio, días).
+- Prueba sin ENVIA_API_KEY y con una ciudad inválida: mensajes claros, página no se rompe.
+- Capturas 390×844 y 1280×800 de /carrito con las opciones de envío visibles, en
+  /tmp/encargo-03-capturas/.
