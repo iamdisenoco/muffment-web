@@ -9,6 +9,11 @@ const transportadoras = {
   tcc: "TCC",
 };
 
+// Códigos DANE de municipios.json.
+const valleDeAburra = new Set([
+  "05001", "05088", "05360", "05266", "05631", "05380", "05129", "05212", "05308", "05079",
+]);
+
 const origen = {
   name: "MUFFMENT",
   company: "MUFFMENT",
@@ -39,6 +44,7 @@ export type OpcionEnvio = {
   precio: number;
   diasEstimados: string | null;
   masBarata: boolean;
+  fuente?: "fijo";
 };
 
 export type RespuestaEnvio =
@@ -55,7 +61,7 @@ export type TarifaEnvia = {
   dropOff?: number;
 };
 
-export async function cotizarEnvio(
+async function cotizarConEnvia(
   destino: DestinoEnvio,
   paquetes: ReturnType<typeof armarPaquetes>,
   apiKey: string,
@@ -117,4 +123,26 @@ export async function cotizarEnvio(
   });
   if (opciones.length) opciones[0].masBarata = true;
   return { opciones, tarifas, huboRespuesta: resultados.some(({ status }) => status === "fulfilled") };
+}
+
+export async function cotizarEnvio(destino: DestinoEnvio, paquetes: ReturnType<typeof armarPaquetes>) {
+  const apiKey = process.env.ENVIA_API_KEY?.trim();
+  if (apiKey) {
+    const resultado = await cotizarConEnvia(destino, paquetes, apiKey);
+    if (resultado.huboRespuesta) {
+      return { opciones: resultado.opciones, tarifas: resultado.tarifas };
+    }
+  }
+
+  const local = valleDeAburra.has(destino.ciudad);
+  const opcion: OpcionEnvio = {
+    id: "fijo",
+    fuente: "fijo",
+    transportadora: "MUFFMENT (coordinamos el envío)",
+    servicio: local ? "Envío estándar" : "Envío nacional",
+    precio: local ? 20_000 : 40_000,
+    diasEstimados: "3 a 6 días hábiles",
+    masBarata: false,
+  };
+  return { opciones: [opcion], tarifas: new Map<string, TarifaEnvia>() };
 }

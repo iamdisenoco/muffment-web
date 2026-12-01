@@ -247,6 +247,7 @@ export function Carrito({ errorConfiguracion }: { errorConfiguracion?: string })
                     onChange={() => setSeleccion({ respuesta: envioVigente, id: opcion.id })} />
                   <span>
                     <span className="block font-semibold">{opcion.servicio}</span>
+                    {opcion.fuente === "fijo" && <span className="block">{opcion.transportadora}</span>}
                     <span>{opcion.diasEstimados ?? "Plazo por confirmar"}</span>
                     {opcion.masBarata && <span className="block text-xs font-semibold">Menor precio</span>}
                   </span>

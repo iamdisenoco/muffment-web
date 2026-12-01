@@ -44,18 +44,11 @@ export async function POST(request: Request) {
   const cotizacion = cotizarCarrito(carrito);
   if (cotizacion.total === null) return Response.json({ error: cotizacion.error }, { status: 422 });
 
-  const llaveEnvio = process.env.ENVIA_API_KEY?.trim();
-  if (!llaveEnvio) return Response.json({ error: errorPago }, { status: 503 });
-
   try {
-    const { opciones, tarifas, huboRespuesta } = await cotizarEnvio(
+    const { opciones, tarifas } = await cotizarEnvio(
       { ...destino, nombre: cliente.nombre.slice(0, 100), celular: cliente.celular },
       armarPaquetes(cotizacion.lineas),
-      llaveEnvio,
     );
-    if (!huboRespuesta) {
-      return Response.json({ error: "No pudimos volver a cotizar el envío. Intenta de nuevo." }, { status: 502 });
-    }
     const envio = opciones.find(({ id }) => id === opcionEnvioId);
     if (!envio) {
       return Response.json({ error: "La opción de envío ya no está disponible. Vuelve a elegir.", volverAElegirEnvio: true }, { status: 409 });
