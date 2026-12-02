@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
 
   if (
     pages.has(pathname) ||
-    /^\/mundo\/[^/]+$/.test(pathname) ||
+    /^\/mundo\/(s\/)?[^/]+\/?$/.test(pathname) ||
     /^\/api\/(envio|pago|bold)(\/|$)/.test(pathname)
   ) {
     return NextResponse.next();

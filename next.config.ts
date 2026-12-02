@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       // Enlace por producto: /mundo/<código> (ej. /mundo/5437) sirve el mismo
       // showroom; el showroom lee el código desde la dirección.
       { source: "/mundo/:codigo", destination: "/mundo/index.html" },
+      // Enlace por sección: /mundo/s/<seccion> (ej. /mundo/s/mesa).
+      { source: "/mundo/s/:seccion", destination: "/mundo/index.html" },
     ];
   },
   images: {

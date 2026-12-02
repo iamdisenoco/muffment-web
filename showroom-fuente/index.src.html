@@ -395,10 +395,15 @@ summary{cursor:pointer;font-weight:700}
 const PRODUCTOS = /*PRODUCTOS*/{};
 const direccionInicial = new URL(location.href);
 const rutaProducto = /^(.*\/mundo)\/([^/]+)\/?$/.exec(direccionInicial.pathname);
+const rutaSeccion = /^(.*\/mundo)\/s\/([^/]+)\/?$/.exec(direccionInicial.pathname);
 const consultaProducto = direccionInicial.searchParams.get('p');
-const fragmentoProducto = new URLSearchParams(direccionInicial.hash.slice(1)).get('p');
+const fragmentoInicial = new URLSearchParams(direccionInicial.hash.slice(1));
+const fragmentoProducto = fragmentoInicial.get('p');
 const codigoInicial = rutaProducto ? decodificarCodigoRuta(rutaProducto[2]) : consultaProducto ?? fragmentoProducto;
-const formatoEnlace = rutaProducto ? 'ruta' : consultaProducto !== null ? 'consulta' : 'fragmento';
+const formatoProducto = rutaProducto ? 'ruta' : consultaProducto !== null ? 'consulta' : 'fragmento';
+const consultaSeccion = direccionInicial.searchParams.get('s');
+const seccionInicial = rutaSeccion ? decodificarCodigoRuta(rutaSeccion[2]) : consultaSeccion ?? fragmentoInicial.get('s');
+const formatoSeccion = rutaSeccion ? 'ruta' : consultaSeccion !== null ? 'consulta' : 'fragmento';
 
 function decodificarCodigoRuta(segmento) {
   try {
@@ -412,15 +417,25 @@ function actualizarEnlaceProducto(codigo) {
   const url = new URL(location.href);
   if (rutaProducto) url.pathname = codigo ? rutaProducto[1] + '/' + encodeURIComponent(codigo) : rutaProducto[1];
 
-  if (codigo && formatoEnlace === 'consulta') url.searchParams.set('p', codigo);
-  else if (url.searchParams.has('p')) url.searchParams.delete('p');
+  actualizarParametrosEnlace(url, 'p', codigo, formatoProducto);
+}
+
+function actualizarEnlaceSeccion(seccion) {
+  const url = new URL(location.href);
+  if (rutaSeccion) url.pathname = seccion ? rutaSeccion[1] + '/s/' + seccion : rutaSeccion[1];
+  actualizarParametrosEnlace(url, 's', seccion, formatoSeccion);
+}
+
+function actualizarParametrosEnlace(url, clave, valor, formato) {
+  if (valor && formato === 'consulta') url.searchParams.set(clave, valor);
+  else if (url.searchParams.has(clave)) url.searchParams.delete(clave);
 
   const fragmento = new URLSearchParams(url.hash.slice(1));
-  if (codigo && formatoEnlace === 'fragmento') {
-    fragmento.set('p', codigo);
+  if (valor && formato === 'fragmento') {
+    fragmento.set(clave, valor);
     url.hash = fragmento.toString();
-  } else if (fragmento.has('p')) {
-    fragmento.delete('p');
+  } else if (fragmento.has(clave)) {
+    fragmento.delete(clave);
     url.hash = fragmento.toString();
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
@@ -850,7 +865,9 @@ const mesas = [
 const avisos = [], clicables = [];
 const cargasModelo = new Map();
 const avisosPorMalla = new WeakMap();
-let filtro = null;
+const tiposConAvisos = new Set(Object.values(PRODUCTOS).map(producto => producto.tipo));
+let filtro = !Object.hasOwn(PRODUCTOS, codigoInicial) && tiposConAvisos.has(seccionInicial) &&
+  TIPOS.some(([tipo]) => tipo === seccionInicial) ? seccionInicial : null;
 const ACABADOS = {
   brillante: [0.20, 0.48, 0.76, 0.14, 0.018],
   'semi-brillante': [0.30, 0.44, 0.52, 0.22, 0.027],
@@ -892,7 +909,6 @@ function pintarAviso(aviso, enDetalle) {
   aviso.pinturaLigera.roughness = rugosidad;
   aviso.pinturaLigera.metalness = metal * 0.65;
 }
-const tiposConAvisos = new Set(Object.values(PRODUCTOS).map(producto => producto.tipo));
 const chips = new Map();
 for (const [id, nombre] of TIPOS) {
   if (id !== null && !tiposConAvisos.has(id)) continue;
@@ -906,6 +922,7 @@ for (const [id, nombre] of TIPOS) {
     filtro = id;
     for (const [tipo, boton] of chips) boton.setAttribute('aria-pressed', tipo === filtro);
     mostrarSeccion();
+    actualizarEnlaceSeccion(filtro);
   };
   chips.set(id, chip);
   $('filtros').appendChild(chip);
@@ -4744,7 +4761,10 @@ armarAvisos().then(() => {
   if (carritoPanel.open) carrito.forEach(programarMiniatura);
   escenaLista = true;
   if (avisoInicial) abrir(avisoInicial, true);
-  else if (codigoInicial !== null) actualizarEnlaceProducto();
+  else {
+    if (codigoInicial !== null) actualizarEnlaceProducto();
+    if (filtro) canvas.setAttribute('aria-label', `Vista 3D · ${chips.get(filtro).textContent}`);
+  }
   solicitarCuadro();
 }).catch(err => {
   console.error(err);
