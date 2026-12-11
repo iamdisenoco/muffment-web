@@ -3,13 +3,13 @@ const pasos = [
     titulo: 'Alinea las bisagras',
     indicacion: 'Alinea las dos H y el soporte por los agujeros superiores. Inserta dos arandelas plásticas en cada bisagra.',
     piezas: ['2 estructuras en H', '1 soporte', '4 arandelas plásticas'],
-    duracion: 7600,
+    duracion: 14200,
   },
   {
     titulo: 'Fija las bisagras',
     indicacion: 'Pon una arandela inox bajo la cabeza de cada tornillo button de 1/4 × 1″. Pasa el tornillo por la bisagra y fíjalo con la tuerca de seguridad.',
     piezas: ['2 tornillos button de 1/4 × 1″', '2 arandelas inox', '2 tuercas de seguridad'],
-    duracion: 14200,
+    duracion: 16400,
   },
   {
     titulo: 'Monta el seguro en la H-A',
@@ -21,7 +21,7 @@ const pasos = [
     titulo: 'Engancha el seguro en la H-B',
     indicacion: 'Fija el separador en la H-B con el tornillo button de 1/4 × 1″. Gira el seguro y baja el gancho sobre el tornillo, entre la cabeza y el separador.',
     piezas: ['1 separador', '1 tornillo button de 1/4 × 1″'],
-    duracion: 9750,
+    duracion: 10500,
   },
   {
     titulo: 'Cuelga el tablero',
@@ -38,6 +38,12 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
   const velocidad = $('velocidad');
   const botonesPaso = [...raiz.querySelectorAll('[data-paso]')];
   const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+  const mensaje = document.createElement('p');
+  mensaje.className = 'ensamble-listo';
+  mensaje.setAttribute('role', 'status');
+  canvas.after(mensaje);
+  let final;
+  let animacionFinal = 0;
   const base = '/mundo/ensamble';
   let paso = 0;
   let tiempo = 0;
@@ -70,7 +76,26 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
     reproducirPaso(Boolean(visor) && !movimientoReducido.matches);
   }
 
+  function celebrar(ahora) {
+    animacionFinal = 0;
+    const segundos = (ahora - final) / 1000;
+    if (activo && segundos < 4 && !movimientoReducido.matches) {
+      visor.dibujar(paso, tiempo, segundos);
+      animacionFinal = requestAnimationFrame(celebrar);
+    } else if (activo) visor.dibujar(paso, tiempo);
+  }
+
   function mostrar() {
+    const listo = Boolean(visor && activo && paso === pasos.length - 1 && tiempo === 1);
+    if (listo && final === undefined) {
+      final = performance.now();
+      mensaje.textContent = '¡Listo! Tu Plegable está armado';
+      if (!movimientoReducido.matches) animacionFinal = requestAnimationFrame(celebrar);
+    } else if (!listo && final !== undefined) {
+      cancelAnimationFrame(animacionFinal);
+      final = undefined;
+      mensaje.textContent = '';
+    }
     progreso.value = Math.round(tiempo * 1000);
     if (activo) visor?.dibujar(paso, tiempo);
   }
@@ -175,15 +200,42 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
     const nombres = [...piezasPintadas, 'llave_allen', 'llave_fija', 'remachable_A', 'remachable_B', 'tornillo_A', 'tornillo_B', 'separador_B',
       ...lados.flatMap(({ plasticas, arandela, tornillo, tuerca }) => [...plasticas, arandela, tornillo, tuerca])];
     const cargador = new T.GLTFLoader();
+    // Las roscas lisas de los GLB comparten Ø 6,35 mm. Compensa la cuerda
+    // de su teselación interior (0,0061 mm) para que el vástago pueda girar.
+    function despejarRosca(malla) {
+      const vertices = malla.geometry.attributes.position;
+      for (let i = 0; i < vertices.count; i++) {
+        const x = vertices.getX(i);
+        const y = vertices.getY(i);
+        const radio = Math.hypot(x, y);
+        if (Math.abs(radio - 0.003175) > 0.000002) continue;
+        const escala = 1 + 0.000012 / radio;
+        vertices.setXY(i, x * escala, y * escala);
+      }
+      vertices.needsUpdate = true;
+    }
+    const buttonUnaPulgada = cargador.loadAsync(`${base}/piezas/bisagra_tornillo_izq.glb`);
     const objetos = Object.fromEntries(await Promise.all(nombres.map(async nombre => {
-      const { scene } = await cargador.loadAsync(`${base}/piezas/${nombre}.glb`);
+      const usaButtonComun = ['bisagra_tornillo_izq', 'bisagra_tornillo_der', 'tornillo_B'].includes(nombre);
+      const { scene: fuente } = await (usaButtonComun ? buttonUnaPulgada : cargador.loadAsync(`${base}/piezas/${nombre}.glb`));
+      const scene = usaButtonComun ? fuente.clone() : fuente;
+      if (nombre === 'bisagra_tornillo_der') {
+        scene.rotateOnWorldAxis(v(0, 1, 0), Math.PI);
+        scene.position.x = 0.695455;
+        scene.position.z = -0.026223;
+      }
+      if (nombre === 'tornillo_B') {
+        scene.position.set(-0.000950000029, -0.356276556, -0.095464015);
+      }
       const pieza = new T.Group();
       let material = inox;
       if (piezasPintadas.includes(nombre)) material = pintura;
       if (nombre.includes('plastica')) material = plastico;
       if (nombre.startsWith('llave_')) material = aceroLlave;
       scene.traverse(objeto => {
-        if (objeto.isMesh) objeto.material = material;
+        if (!objeto.isMesh) return;
+        objeto.material = material;
+        if (/^(remachable_|bisagra_tuerca_)/.test(nombre)) despejarRosca(objeto);
       });
       pieza.add(scene);
       ensamble.add(pieza);
@@ -212,6 +264,12 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
     escena.add(sombra);
 
     const ejeBisagra = v(0, 0.908205, -0.0131115);
+    // Puntos de la suela medidos en el GLB. El contacto cambia con la apertura.
+    const apoyo = [
+      v(0, 0.000001397, 0.228534242),
+      v(0, 0.000068332, 0.229363379),
+      v(0, 0.000234720, 0.230178402),
+    ];
     const ejeTablero = v(0.348, 0.86648, -0.007175);
     // Recorrido del tablero por las dos uñas. Tiempo, profundidad, elevación e inclinación.
     const rutaTablero = [
@@ -221,7 +279,7 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       [0.71, -0.006, 0.006, 18],
       [0.89, 0, 0, 0],
     ];
-    const ejeSeguro = v(0, 0.549962, 0.075014);
+    const ejeSeguro = v(0, 0.549962079, 0.075013954);
     const ejeX = v(1, 0, 0);
     const desplazamiento = v();
     const orbita = new T.Spherical();
@@ -237,14 +295,25 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
     const arribaMundo = v(0, 1, 0);
     const giroDerecho = new T.Quaternion().setFromAxisAngle(arribaMundo, Math.PI);
     const espera = 1.2;
-    const finEnganche = 7.45;
+    const finEnganche = 8.6;
+    const arandelasPlasticas = [
+      { inicio: 1.2, fin: 2.1, lado: 0, n: 0 },
+      { inicio: 4, fin: 4.9, lado: 1, n: 0 },
+      { inicio: 7.1, fin: 8, lado: 1, n: 1 },
+      { inicio: 10, fin: 10.9, lado: 0, n: 1 },
+    ];
+    const centrosBisagra = [0.004175, 0.69128].map(x => v(x, ejeBisagra.y, ejeBisagra.z));
+    const posicionesLlaves = {
+      llave_allen: { posicion: v(-0.055, 0.002291, 0.17), giro: new T.Quaternion().setFromAxisAngle(ejeX, Math.PI / 2) },
+      llave_fija: { posicion: v(-0.055, 0.003175, 0.24), giro: new T.Quaternion().setFromAxisAngle(v(0, 0, 1), Math.PI / 2) },
+    };
     const tornilleria = [
       [
-        { inicio: 1.5, ritmo: 1, signo: -1, punto: v(-0.0050767, 0.908205, -0.0131115) },
-        { inicio: 8.7, ritmo: 0.68, signo: 1, punto: v(0.700532, 0.908205, -0.0131115) },
+        { arandela: 1.05, inicio: 2.5, ritmo: 1, signo: -1, punto: v(-0.0050767, 0.908205, -0.0131115) },
+        { arandela: 9.35, inicio: 10.8, ritmo: 0.80, signo: 1, punto: v(0.700532, 0.908205, -0.0131115) },
       ],
-      [{ inicio: 3.4, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.549962, 0.075014) }],
-      [{ inicio: 2.55, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.551933, -0.1085755) }],
+      [{ pieza: 2.1, inicio: 3.65, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.549962, 0.075014) }],
+      [{ pieza: 1.5, inicio: 3.2, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.551928441, -0.108575515) }],
     ];
     const segundos = (indice, t) => t * pasos[indice].duracion / 1000;
 
@@ -261,8 +330,24 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       pieza.position.copy(eje).sub(desplazamiento).add(v(x, y, z));
     }
 
+    function posarLlave(nombre, posicion, giroHerramienta, avance) {
+      const llave = objetos[nombre];
+      const reposo = posicionesLlaves[nombre];
+      const piso = reposo.posicion.clone().sub(ensamble.position);
+      llave.visible = true;
+      llave.position.copy(piso).lerp(posicion, avance);
+      const arco = Math.sin(Math.PI * avance);
+      llave.position.y += arco * 0.16;
+      llave.position.z += arco * 0.23;
+      llave.quaternion.copy(reposo.giro).slerp(giroHerramienta, avance);
+    }
+
     function atornillar(nombre, toma, reloj, lado) {
-      const { inicio, ritmo, punto, signo } = toma;
+      const { inicio, ritmo, punto, signo, arandela } = toma;
+      if (lado && reloj >= arandela) {
+        const asiento = tramo(reloj, arandela, arandela + 0.85);
+        colocar(lado.arandela, { x: signo * (1 - asiento) * 0.020 });
+      }
       const t = (reloj - inicio) / ritmo;
       if (t < 0) return;
       const llegar = tramo(t, 0, 1);
@@ -272,70 +357,83 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       const giroX = signo * ((1 - girar) * 3 + (1 - asentarTuerca)) * 2 * Math.PI;
       colocar(nombre, { x: signo * entrar, giroX, eje: punto });
 
-      if (lado) {
-        colocar(lado.arandela, { x: signo * entrar });
-        if (t >= 2.35) {
-          const apretar = tramo(t, 4, 4.4);
-          const giroFinal = Math.PI / 15;
-          // 1/4–20: 1,27 mm por vuelta. La fija sostiene la tuerca durante la última vuelta del tornillo.
-          const avanceFinal = 0.00127 * giroFinal / (2 * Math.PI);
-          const x = -signo * ((1 - asentarTuerca) * 0.00127 + (1 - apretar) * avanceFinal);
-          const rotacion = signo * (apretar - 1) * giroFinal;
-          colocar(lado.tuerca, { x, giroX: rotacion, eje: punto });
-          if (t <= 4.95) {
-            const llave = objetos.llave_fija;
-            llave.visible = true;
-            llave.rotation.set(rotacion + Math.PI / 6, 0, 0);
-            const retirar = tramo(t, 4.4, 4.95) * 0.006;
-            const encajar = (1 - tramo(t, 2.35, 3.1)) * 0.0055;
-            const centro = signo < 0 ? 0.01671 : 0.678745;
-            llave.position.set(centro + x - signo * (retirar + encajar), punto.y, punto.z);
-          }
+      if (lado && t >= 2.35) {
+        const apretar = tramo(t, 4, 4.4);
+        const giroFinal = Math.PI / 15;
+        // 1/4–20: 1,27 mm por vuelta. La fija sostiene la tuerca durante la última vuelta del tornillo.
+        const avanceFinal = 0.00127 * giroFinal / (2 * Math.PI);
+        const x = -signo * ((1 - asentarTuerca) * 0.00127 + (1 - apretar) * avanceFinal);
+        const rotacion = signo * (apretar - 1) * giroFinal;
+        colocar(lado.tuerca, { x, giroX: rotacion, eje: punto });
+        if (t <= 5.8) {
+          const retirar = tramo(t, 4.4, 4.95) * 0.042;
+          const encajar = (1 - tramo(t, 2.9, 3.1)) * 0.042;
+          const centro = signo < 0 ? 0.01671 : 0.678745;
+          const anguloLlave = rotacion + Math.PI / 6;
+          const recorrido = retirar + encajar;
+          const posicion = v(0, 0, 0.005 + recorrido).applyAxisAngle(ejeX, anguloLlave);
+          // La boca se aparta hacia el interior al despejar el canto de la H.
+          posicion.add(v(centro + x - signo * recorrido * 20 / 42, punto.y, punto.z));
+          const giroFija = new T.Quaternion().setFromAxisAngle(ejeX, anguloLlave);
+          posarLlave('llave_fija', posicion, giroFija, tramo(t, 2.35, 2.9) - tramo(t, 4.95, 5.8));
         }
       }
 
       const retirarAllen = lado ? 4.4 : 3.1;
-      if (t >= 1 && t <= retirarAllen + 0.55) {
-        const llave = objetos.llave_allen;
-        const distancia = (1 - tramo(t, 1, 1.5)) * 0.022
-          + tramo(t, retirarAllen, retirarAllen + 0.55) * 0.026 - 0.00145;
-        llave.visible = true;
-        llave.position.copy(punto);
-        llave.position.x += signo * (entrar + distancia);
-        llave.quaternion.setFromAxisAngle(ejeX, giroX);
-        if (signo < 0) llave.quaternion.multiply(giroDerecho);
-        llave.quaternion.multiply(orientacionAllen);
+      if (t >= 0.2 && t <= retirarAllen + 1.45) {
+        const distancia = (1 - tramo(t, 1, 1.5)) * 0.036
+          + tramo(t, retirarAllen, retirarAllen + 0.55) * 0.040 - 0.00145;
+        const posicion = punto.clone();
+        posicion.x += signo * (entrar + distancia);
+        const giroAllen = new T.Quaternion().setFromAxisAngle(ejeX, giroX);
+        if (signo < 0) giroAllen.multiply(giroDerecho);
+        giroAllen.multiply(orientacionAllen);
+        posarLlave('llave_allen', posicion, giroAllen,
+          tramo(t, 0.2, 1) - tramo(t, retirarAllen + 0.55, retirarAllen + 1.45));
       }
-      return entrar;
     }
 
     function posar(indice, t) {
       for (const objeto of Object.values(objetos)) objeto.visible = false;
 
       const reloj = segundos(indice, t);
-      const alinear = indice === 0 ? tramo(t, 0.04, 0.34) : 1;
+      const alinear = indice === 0 ? tramo(reloj, 0, 1) : 1;
+      const espacio = indice === 0 ? (1 - tramo(reloj, 5.05, 5.85)) * 0.018 : 0;
       const abrir = indice < 2 ? 0 : indice === 2 ? tramo(reloj, 0.25, 1.65) : 1;
-      // El STEP está abierto 30°. Las dos H giran ±15° alrededor del mismo pasador.
-      const cerrado = (1 - abrir) * Math.PI / 12;
-      ensamble.position.y = (1 - abrir) * 0.0318;
+      // Del mínimo de 4° al STEP abierto a 30°, sin cruzar las remachables.
+      const cerrado = (1 - abrir) * T.MathUtils.degToRad(13);
+      ensamble.position.y = Math.max(0, ...apoyo.map(punto => -punto.clone()
+        .sub(ejeBisagra).applyAxisAngle(ejeX, cerrado).add(ejeBisagra).y));
+      for (const [nombre, { posicion, giro: giroLlave }] of Object.entries(posicionesLlaves)) {
+        posarLlave(nombre, posicion, giroLlave, 0);
+      }
       const separar = (1 - alinear) * 0.14;
       for (const [marco, remache, orientacion] of [
         ['H_adelante_A', 'remachable_A', 1], ['H_atras_B', 'remachable_B', -1],
       ]) {
-        const pose = { z: orientacion * separar, giroX: cerrado * orientacion };
+        const pose = { x: -orientacion * espacio, z: orientacion * separar, giroX: cerrado * orientacion };
         colocar(marco, pose);
         colocar(remache, pose);
       }
-      colocar('soporte', { y: (1 - alinear) * 0.13 });
+      const ySueloSoporte = -0.86304 - ensamble.position.y;
+      const alzarSoporte = tramo(reloj, 11.5, 12.6);
+      const centrarSoporte = tramo(reloj, 12.6, 13.2);
+      colocar('soporte', indice === 0 ? {
+        y: T.MathUtils.lerp(ySueloSoporte, 0.11, alzarSoporte) * (1 - tramo(reloj, 13.2, 14.2)),
+        z: -0.18 * (1 - centrarSoporte),
+      } : undefined);
 
-      lados.forEach(({ plasticas, tornillo, arandela, tuerca }, lado) => {
-        const turno = lado * 0.36;
-        if (indice > 0 || t >= 0.36 + turno) {
-          plasticas.forEach((nombre, n) => {
-            const poner = indice === 0 ? tramo(t, 0.39 + turno + n * 0.035, 0.59 + turno + n * 0.035) : 1;
-            colocar(nombre, { y: (1 - poner) * (0.073 + n * 0.023) });
-          });
+      if (indice === 0) {
+        for (const { inicio, fin, lado, n } of arandelasPlasticas) {
+          if (reloj < inicio) continue;
+          // El hueco entre las H se abre en X. La segunda arandela de cada lado
+          // entra desde el interior, antes de bajar el soporte entre las H.
+          const carrera = n === 0 ? espacio : lado === 0 ? 0.018 : -0.018;
+          colocar(lados[lado].plasticas[n], { x: carrera * (1 - tramo(reloj, inicio, fin)) });
         }
+      }
+      lados.forEach(({ plasticas, tornillo, arandela, tuerca }, lado) => {
+        if (indice > 0) plasticas.forEach(nombre => colocar(nombre));
         if (indice === 1) atornillar(tornillo, tornilleria[0][lado], reloj, lados[lado]);
         if (indice > 1) {
           colocar(arandela);
@@ -344,19 +442,21 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
         }
       });
 
-      if (indice > 2 || (indice === 2 && reloj >= tornilleria[1][0].inicio)) {
-        const carrera = indice === 2 ? atornillar('tornillo_A', tornilleria[1][0], reloj) : 0;
-        const enganchar = indice > 3 ? 1 : indice === 3 ? tramo(reloj, 6.2, finEnganche) : 0;
-        // El seguro entra con su tornillo pasado por el agujero.
+      const tomaSeguro = tornilleria[1][0];
+      if (indice > 2 || (indice === 2 && reloj >= tomaSeguro.pieza)) {
+        const carrera = indice === 2 ? 0.027 * (1 - tramo(reloj, tomaSeguro.pieza, tomaSeguro.pieza + 0.9)) : 0;
+        const enganchar = indice > 3 ? 1 : indice === 3 ? tramo(reloj, 7.1, finEnganche) : 0;
         colocar('seguro_49111', { x: -carrera, giroX: (1 - enganchar) * Math.PI / 3, eje: ejeSeguro });
-        if (indice > 2) colocar('tornillo_A');
+        if (indice === 2) atornillar('tornillo_A', tomaSeguro, reloj);
+        else colocar('tornillo_A');
       }
 
-      if (indice > 3 || (indice === 3 && reloj >= tornilleria[2][0].inicio)) {
-        const carrera = indice === 3 ? atornillar('tornillo_B', tornilleria[2][0], reloj) : 0;
-        // El separador queda en el vástago durante la entrada.
+      const tomaSeparador = tornilleria[2][0];
+      if (indice > 3 || (indice === 3 && reloj >= tomaSeparador.pieza)) {
+        const carrera = indice === 3 ? 0.025 * (1 - tramo(reloj, tomaSeparador.pieza, tomaSeparador.pieza + 0.9)) : 0;
         colocar('separador_B', { x: -carrera });
-        if (indice > 3) colocar('tornillo_B');
+        if (indice === 3) atornillar('tornillo_B', tomaSeparador, reloj);
+        else colocar('tornillo_B');
       }
 
       if (indice === 4) {
@@ -373,36 +473,71 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       }
     }
 
-    const esquinasPiezas = Object.entries(objetos).filter(([nombre]) => !nombre.startsWith('llave_')).map(([, pieza]) => {
+    const colores = [0x3236b7, 0x4549d4, 0x252890, 0xe8e2d1, 0xd8d1bd];
+    const papel = new T.PlaneGeometry(0.012, 0.022);
+    const materialesPapel = colores.map(color => new T.MeshBasicMaterial({
+      color, side: T.DoubleSide, toneMapped: false,
+    }));
+    const confeti = Array.from({ length: 72 }, (_, i) => {
+      const hoja = new T.Mesh(papel, materialesPapel[i % colores.length]);
+      hoja.visible = false;
+      escena.add(hoja);
+      const angulo = i * 2.399963;
+      const fuerza = 0.34 + 0.53 * ((i * 37 % 71) / 71);
+      return { hoja, angulo, fuerza, demora: (i % 8) * 0.055 };
+    });
+
+    function dibujarConfeti(t) {
+      for (const { hoja, angulo, fuerza, demora } of confeti) {
+        const vuelo = t - demora;
+        const altura = 0.63 + vuelo * (0.66 + 0.45 * fuerza) - 0.42 * vuelo ** 2;
+        hoja.visible = vuelo >= 0 && altura > 0 && vuelo < 4;
+        if (!hoja.visible) continue;
+        const expansion = (1 - Math.exp(-1.8 * vuelo)) * fuerza * 1.28;
+        hoja.position.set(0.40 + Math.cos(angulo) * expansion, altura, -0.34 + Math.sin(angulo) * expansion * 0.27);
+        hoja.rotation.set(angulo + vuelo * 7, angulo - vuelo * 4, angulo + vuelo * 3);
+      }
+    }
+
+    const esquinasPiezas = Object.entries(objetos).map(([nombre, pieza]) => {
       const { min, max } = new T.Box3().setFromObject(pieza);
       const esquinas = [min.x, max.x].flatMap(x =>
         [min.y, max.y].flatMap(y => [min.z, max.z].map(z => v(x, y, z))));
-      return { pieza, esquinas };
+      return { nombre, pieza, esquinas };
     });
 
     let limiteSuperiorNDC = 0.84;
 
-    function dibujar(indice, t) {
+    function dibujar(indice, t, tiempoConfeti = -1) {
       posar(indice, t);
+      dibujarConfeti(tiempoConfeti);
       let azimut = -0.54;
       let altura = 0.30;
-      if (indice === 0) {
-        const acercar = tramo(t, 0.26, 0.42);
-        const otroLado = tramo(t, 0.61, 0.75);
-        azimut = T.MathUtils.lerp(azimut, T.MathUtils.lerp(-0.98, 0.98, otroLado), acercar);
-        altura = T.MathUtils.lerp(altura, 0.31, acercar);
-      } else if (indice === 4) {
+      if (indice === 4) {
         azimut = T.MathUtils.lerp(-2.26, -0.60, tramo(t, 0.52, 1));
       }
 
       const reloj = segundos(indice, t);
       let primerPlano;
       let acercamiento = 0;
+      if (indice === 0) {
+        for (const { inicio, fin, lado, n } of arandelasPlasticas) {
+          const enfoque = tramo(reloj, inicio - 0.75, inicio)
+            - tramo(reloj, fin + espera, fin + espera + 0.60);
+          if (enfoque <= 0) continue;
+          primerPlano = centrosBisagra[lado].clone();
+          if (n === 1) primerPlano.x += lado === 0 ? 0.005175 : -0.005175;
+          acercamiento = enfoque;
+          azimut = T.MathUtils.lerp(azimut, (lado === 0 ? -1 : 1) * (n === 0 ? 0.49 : -0.42), enfoque);
+          altura = T.MathUtils.lerp(altura, 0.68, enfoque);
+        }
+      }
       for (const toma of tornilleria[indice - 1] ?? []) {
         const { inicio, ritmo, signo } = toma;
         const instalar = indice === 1 ? 4.4 : 3.1;
         const fin = (indice === 3 ? finEnganche : inicio + instalar * ritmo) + espera;
-        const entrar = tramo(reloj, inicio - 0.95 * ritmo, inicio);
+        const detalle = toma.arandela ?? toma.pieza;
+        const entrar = tramo(reloj, detalle - 0.85, detalle);
         const salir = tramo(reloj, fin, fin + 0.82 * ritmo);
         if (entrar <= salir) continue;
         primerPlano = toma.punto;
@@ -431,7 +566,8 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       let techo = -Infinity;
       let cerca = -Infinity;
       let lejos = Infinity;
-      for (const { pieza, esquinas } of esquinasPiezas) {
+      for (const { nombre, pieza, esquinas } of esquinasPiezas) {
+        if (nombre.startsWith('llave_') && pieza.position.y + ensamble.position.y > 0.006) continue;
         if (!pieza.visible) continue;
         for (const punto of esquinas) {
           esquina.copy(punto).applyMatrix4(pieza.matrixWorld).applyQuaternion(orientacionInversa);
@@ -459,11 +595,11 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       camara.position.addScaledVector(direccion, Math.min((1 - zoom) * radioGeneral, recorridoSeguro));
       if (primerPlano) {
         const blanco = primerPlano.clone().add(ensamble.position);
-        const radio = Math.max(0.19, 0.145 / Math.min(camara.aspect, 1));
+        const radio = Math.max(indice <= 1 ? 0.145 : 0.19, 0.10 / Math.min(camara.aspect, 1));
         blanco.add(v(0, 0.026, 0).applyQuaternion(camara.quaternion));
         const haciaCamara = direccion.clone().negate();
         rayoZoom.set(blanco, haciaCamara);
-        const impactos = rayoZoom.intersectObjects(esquinasPiezas.filter(({ pieza }) => pieza.visible)
+        const impactos = rayoZoom.intersectObjects(esquinasPiezas.filter(({ nombre, pieza }) => pieza.visible && !nombre.startsWith('llave_'))
           .map(({ pieza }) => pieza), true);
         const distanciaLibre = (impactos.at(-1)?.distance ?? 0) + 0.025;
         const detalle = blanco.addScaledVector(haciaCamara, Math.max(0.10, distanciaLibre, radio * zoom));
