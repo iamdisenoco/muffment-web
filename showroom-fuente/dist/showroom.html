@@ -531,55 +531,70 @@ summary{cursor:pointer;font-weight:700}
  .aviso-carrito{position:fixed;bottom:14px;right:var(--margen-escena)}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:0s!important}}
-#abrir-manual,#salir-manual{min-height:44px;border-color:#3236b759;color:var(--azul);font-weight:800}
-#manual-ensamble{--borde-manual:#dedcd7;width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;padding:12px;border:0;border-radius:24px;background:#f5f5f5;color:var(--tinta)}
-#manual-ensamble::backdrop{background:#20202080}
-#manual-ensamble[open]{display:flex;flex-direction:column;gap:8px}
-.manual-barra{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#manual-producto{margin:0;font:400 clamp(23px,3vw,42px)/1 var(--titulos)}
-#manual-ensamble .guia{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,27%);gap:12px;flex:1;min-height:0}
-#manual-ensamble :is(.visor,.instrucciones){min-width:0;border:1px solid var(--borde-manual);border-radius:18px;background:white}
-#manual-ensamble .visor{display:flex;flex-direction:column;overflow:hidden}
-#manual-ensamble .escena{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 35%,#fffdf8,#e9e6de)}
-body #manual-ensamble #escena{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#manual-ensamble #escena:focus-visible{outline-offset:-4px}
-#manual-ensamble #estado{position:absolute;inset:45% 8px auto;text-align:center;pointer-events:none}
-#manual-ensamble #gesto{margin:4px 0 0;text-align:center;font-size:12px;color:var(--gris)}
-#manual-ensamble .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#manual-ensamble .reproductor{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:8px;align-items:center;padding:0 8px}
+#abrir-manual,#salir-manual{min-height:44px;border-color:#3236b759;background:white;color:var(--azul);font-weight:800}
+#abrir-manual{grid-column:2 / -1;justify-self:end}
+#visor-catalogo[data-manual]{
+ --borde-manual:#dedcd7;--inicio-visor:0px;--alto-mandos:140px;
+ position:fixed;inset:var(--inicio-visor) 0 0;overflow:auto;overscroll-behavior:contain;
+ background:#f5f5f5;
+}
+body[data-detalle="true"] #visor-catalogo[data-manual] #escena{
+ position:relative;inset:auto;width:100%;height:max(220px,calc(100dvh - var(--inicio-visor) - var(--alto-mandos) - 44px));
+ background:radial-gradient(ellipse at 50% 35%,#fffdf8,#e9e6de);
+}
+#visor-catalogo[data-manual] #escena:focus-visible{outline-offset:-4px}
+body[data-manual] :is(#detalle-panel,#carrito-boton,#pasos,#posicion-aviso,#miniaturas-aviso,#arte-preview,#flechas-aviso){display:none}
+#salir-manual{position:fixed;top:calc(var(--inicio-visor) + max(12px,env(safe-area-inset-top)));left:var(--margen);z-index:2}
+#manual-ensamble #estado{position:absolute;inset:calc((100dvh - var(--inicio-visor) - var(--alto-mandos) - 44px) / 2) 8px auto;margin:0;text-align:center;pointer-events:none}
+#manual-ensamble :is(#gesto,.solo-lector){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#manual-ensamble .mandos{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(3,44px);
+ gap:4px 8px;padding:0 var(--margen);margin:auto;max-width:1000px;
+}
+#manual-ensamble .reproductor{grid-column:1 / -1;display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:8px;align-items:center}
 #manual-ensamble #progreso{width:100%;min-height:44px;margin:0;accent-color:var(--azul);touch-action:none}
-#manual-ensamble button:active{transform:scale(.97)}
-#manual-ensamble .guia button{min-height:44px;padding:0 6px;border:1px solid var(--borde-manual);border-radius:12px;background:#f5f5f5;font-size:13px;font-weight:800}
-#manual-ensamble .guia button:disabled{opacity:.45}
-#manual-ensamble .reproductor button{border:0;background:white}
-#manual-ensamble .instrucciones{padding:14px;overflow:auto}
+#manual-ensamble button:active,#abrir-manual:active{transform:scale(.97)}
+#manual-ensamble .mandos button{min-height:44px;padding:0 6px;border:1px solid var(--borde-manual);border-radius:10px;background:white;font-size:13px;font-weight:800}
+#manual-ensamble .mandos button:disabled{color:var(--gris);background:#eeede8;cursor:default}
 #manual-ensamble nav{display:block;width:100%;margin:0;padding:0}
-#manual-ensamble .pasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:0;list-style:none}
-#manual-ensamble .pasos button{width:100%;font-size:16px}
+#manual-ensamble .pasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+#manual-ensamble .pasos button{width:100%;font-size:15px}
+#manual-ensamble .navegacion{display:grid;grid-template-columns:86px 116px;gap:4px}
 #manual-ensamble button[aria-current="step"],#manual-ensamble #siguiente{background:var(--azul);color:white;border-color:var(--azul)}
-#manual-ensamble #contador{margin:0 0 3px;color:var(--azul);font-size:12px;font-weight:800}
-#manual-ensamble h2{margin:0 0 6px;font-size:clamp(18px,2.1vw,28px);line-height:1.08}
-#manual-ensamble #indicacion{margin:0 0 8px}
+#manual-ensamble .paso-breve{grid-column:1 / -1;display:flex;align-items:center;gap:8px}
+#manual-ensamble #contador{flex:none;margin:0;color:var(--azul);font-size:12px;font-weight:800}
+#manual-ensamble #titulo{margin:0;font:800 15px/1.15 Manrope,system-ui,sans-serif}
+#manual-ensamble .manual-info{max-width:1000px;margin:auto;padding:0 var(--margen)}
+#manual-ensamble summary{min-height:44px;align-content:center;font-size:13px;font-weight:800;cursor:pointer;color:var(--azul)}
+#manual-ensamble .contenido-paso{padding-bottom:12px}
 #manual-ensamble #piezas{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:0}
-#manual-ensamble #piezas li{padding:3px 7px;border-radius:99px;background:#f5f5f5;font-size:12px}
-#manual-ensamble .navegacion{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-#manual-ensamble .manual{font-size:12px;color:var(--gris)}
-.manual-herramientas{margin:0;padding:0 2px;font-size:13px}
-@media(max-width:730px){
- #manual-ensamble{width:calc(100% - 8px);height:calc(100dvh - 8px);padding:8px;border-radius:18px}
- #manual-ensamble .guia{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 32dvh;gap:8px}
- #manual-ensamble .instrucciones{display:flex;flex-direction:column;font-size:13px;padding:8px;overflow:hidden}
- #manual-ensamble .instrucciones nav{flex:none}
- #manual-ensamble .contenido-paso{min-height:0;overflow:auto}
- #manual-ensamble .pasos{margin-bottom:6px}
- #manual-ensamble .navegacion{display:none}
- #manual-ensamble #manual-producto{font-size:20px;text-align:right}
- #salir-manual{font-size:12px;flex:none}
+#manual-ensamble #piezas li{padding:3px 7px;border-radius:99px;background:white;font-size:13px}
+@media(max-width:899px){
+ .detalle-controls:has(#abrir-manual:not([hidden])){grid-template-columns:auto minmax(0,1fr);gap:8px;padding-right:80px}
+ #abrir-manual{justify-self:center;line-height:1.15}
+ #manual-ensamble nav{grid-column:1 / -1}
+ #manual-ensamble .paso-breve{grid-row:3;grid-column:1}
+ #manual-ensamble .navegacion{grid-row:3;grid-column:2}
+ #manual-ensamble #contador{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:359px){
+ #manual-ensamble .navegacion{grid-template-columns:68px 94px}
+ #manual-ensamble #titulo{font-size:14px}
+}
+@media(min-width:900px){
+ #visor-catalogo[data-manual]{--inicio-visor:66px;--alto-mandos:88px}
+ #manual-ensamble .mandos{grid-template-columns:minmax(200px,1fr) minmax(220px,1fr) auto;grid-template-rows:repeat(2,44px);row-gap:0}
+ #manual-ensamble .reproductor{grid-column:auto}
 }
 </style>
 </head>
 <body>
-<canvas id="escena" tabindex="0" aria-label="Showroom 3D de avisos MUFFMENT"></canvas>
+<div id="visor-catalogo">
+  <canvas id="escena" tabindex="0" aria-label="Showroom 3D de avisos MUFFMENT"></canvas>
+  <div id="manual-ensamble" hidden>
+    <button id="salir-manual" class="control" type="button">Salir del manual de ensamble</button>
+  </div>
+</div>
 <header id="cabecera">
   <img class="marca" alt="MUFFMENT" src="data:image/svg+xml;base64,PHN2ZyBpZD0iZjk0MzcxNjYtYWEzZi00YjQyLThiYjQtODcwY2YyN2Q2MzFjIiBkYXRhLW5hbWU9IkNhcGEgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIxNjkgMTQ0IDkyNCA0NzIiPjxwYXRoIGQ9Ik0zNjMuOSwyMDcuMmM0LjEtMTguNSwxMC43LTMxLjcsMTkuNy0zOS44czIxLjMtMTIsMzYuOC0xMS44YTQzLjgsNDMuOCwwLDAsMSwzNC43LDE2LjEsNDguMSw0OC4xLDAsMCwxLDguOSwxNy44LDU4LjcsNTguNywwLDAsMSwxLjIsMjIuM2MtMS42LDEyLjItMi43LDIzLjktMy4yLDM0LjhzLS41LDIyLDAsMzMuMSwxLjUsMjIuOSwzLjEsMzUsMy42LDI1LjgsNi4zLDQwLjdjLjgsNC43LS4xLDguNC0yLjcsMTFzLTYuMSw0LTEwLjgsNEgzOThjLTQuNywwLTguMy0xLjMtMTAuOS00cy0zLjQtNi4zLTIuNi0xMWMuNC0yLjksMS4yLTcuNywyLjUtMTQuNHMyLjQtMTQuNSwzLjYtMjMuMiwyLjMtMTcuOSwzLjEtMjcuNmEyMTguNCwyMTguNCwwLDAsMCwuNi0yNy44Yy0uNC04LjgtMi40LTE1LjMtNi4xLTE5LjZzLTcuOS02LjUtMTIuNi02LjUtOC4zLDItMTIsNS44LTUuOSw5LjktNi43LDE3LjguMSwxNC40LjQsMjEuNS45LDE0LjYsMS43LDIyLjMsMS45LDE1LjcsMy4xLDI0LjIsMi43LDE3LjcsNC4zLDI3LjVjLjgsNC43LS4xLDguNC0yLjYsMTFzLTYuMiw0LTEwLjksNEgyOTNjLTQuNywwLTguMy0xLjMtMTAuOS00cy0zLjQtNi4zLTIuNi0xMWMuNC0yLjksMS4zLTcuNywyLjUtMTQuNHMyLjUtMTQuNSwzLjctMjMuMiwyLjItMTcuOSwzLTI3LjZhMjAyLDIwMiwwLDAsMCwuNy0yNy44Yy0uNS04LjgtMi41LTE1LjQtNi4yLTE5LjhzLTcuOS02LjYtMTIuNi02LjYtOC45LDIuMi0xMi43LDYuNi01LjksMTEtNi4zLDE5LjhhMjIwLjQsMjIwLjQsMCwwLDAsLjYsMjcuOWMuOCw5LjksMS45LDE5LjEsMy4xLDI3LjhzMi41LDE2LjQsMy43LDIzLjIsMiwxMS40LDIuNCwxNC4xYy44LDQuNywwLDguNC0yLjYsMTFzLTYuMiw0LTEwLjksNEgxODguMWMtNC43LDAtOC40LTEuMy0xMC45LTRzLTMuNC02LjMtMi42LTExYzIuMi0xMi41LDQuMS0yNCw1LjUtMzQuNXMyLjUtMjAuNiwzLjItMzAuMSwxLTE4LjguOS0yNy44LS40LTE4LjItMS0yNy44LTEuNy0xOS41LTMuMy0zMC0zLjMtMjIuMS01LjMtMzQuNmMtLjgtNC43LDAtOC4zLDIuNi0xMXM2LjItNCwxMC45LTRoNDYuM2M0LjMsMCw3LjYuNiwxMCwxLjhzNCwzLjcsNS4xLDcuMywxLjQsOC40LDEuMiwxNC43LS45LDE0LjQtMi4yLDI0LjRjLS40LDIuOS4yLDUsMS43LDYuNmE2LjksNi45LDAsMCwwLDkuNy42YzEuNC0xLjEsMi4zLTMsMi44LTUuN3EzLjktMjcuMywxNi4yLTM4LjdjOC4yLTcuNSwxOS40LTExLjIsMzMuNS0xMWE0OS4xLDQ5LjEsMCwwLDEsMTguMSwzLjEsMzAuNSwzMC41LDAsMCwxLDEzLDksMzMuNywzMy43LDAsMCwxLDcuMSwxNS4xYzEuMyw2LDEuMywxMy4yLS4yLDIxLjYtLjQsMy4zLjEsNS43LDEuNCw3LjRhNiw2LDAsMCwwLDQuOCwyLjQsNi4zLDYuMywwLDAsMCw0LjQtMS43QTkuMyw5LjMsMCwwLDAsMzYzLjksMjA3LjJaIi8+PHBhdGggZD0iTTU5OS4zLDMxOC4zYy0zLjksMTcuMS0xMC43LDMwLjItMjAuNSwzOS4xcy0yMi4zLDEzLjItMzcuNSwxM2E0NS45LDQ1LjksMCwwLDEtMjAuNy00LjYsNDksNDksMCwwLDEtMTUuOS0xMi4xLDQ0LjcsNDQuNywwLDAsMS05LjctMTcuOCw1MC4zLDUwLjMsMCwwLDEtMS42LTIxLjZjMS43LTEyLjMsMi44LTIzLjksMy4zLTM0LjlzLjUtMjIsMC0zMy4xLTEuNi0yMi44LTMuMS0zNS0zLjYtMjUuNy02LjMtNDAuN2MtLjgtNC43LjEtOC4zLDIuNi0xMXM2LjItNCwxMC45LTRoNTkuOWM0LjcsMCw4LDEuMywxMC4xLDRzMy4yLDYuMywzLjQsMTFhMTE5LjUsMTE5LjUsMCwwLDEtMSwyMy40cS0xLjUsMTEtMy4zLDIyLjJjLTEuMyw3LjUtMi40LDE1LjEtMy42LDIyLjdhMTc0LjgsMTc0LjgsMCwwLDAtMS42LDI0LjdjMCw4LjgsMi4yLDE1LjQsNi43LDE5LjdzOS40LDYuNCwxNC43LDYuNCwxMC42LTIuMSwxNS4xLTYuNCw2LjctMTAuOSw2LjctMTkuN2ExNjIsMTYyLDAsMCwwLTEuNy0yNC44Yy0xLjEtNy44LTIuMy0xNS40LTMuNS0yMi43cy0yLjMtMTQuOC0zLjItMjIuM2ExNjAuNCwxNjAuNCwwLDAsMS0xLjEtMjMuMmMuMi00LjcsMS4zLTguMywzLjQtMTFzNS40LTQsMTAuMS00aDU5LjljNC43LDAsOC4zLDEuMywxMC45LDRzMy40LDYuMywyLjYsMTFjLTIuMSwxMi41LTMuOCwyNC01LjMsMzQuNnMtMi41LDIwLjUtMy4yLDMwLTEuMSwxOC44LTEuMSwyNy44LjQsMTguMywxLjEsMjcuOCwxLjgsMTkuNSwzLjIsMzAuMSwzLjIsMjIsNS4zLDM0LjVjLjgsNC43LS4xLDguNC0yLjYsMTFzLTYuMiw0LTEwLjksNEg2MjUuNGMtNC45LDAtOC44LS44LTExLjgtMi40YTEzLDEzLDAsMCwxLTYuMS04LjJjLTEuMi0zLjctMS41LTguOC0xLTE1YTE5NS44LDE5NS44LDAsMCwxLDMuOS0yMy41cS45LTQuMi0uOS02LjNhNiw2LDAsMCwwLTQuMy0yLDYuMSw2LjEsMCwwLDAtNS45LDUuM1oiLz48cGF0aCBkPSJNMzY0LDQ0NC41YzQuMS0xOC4zLDEwLjYtMzEuNSwxOS42LTM5LjZzMjEuMi0xMiwzNi43LTExLjhhNDUuMSw0NS4xLDAsMCwxLDE5LjYsNC4zLDQ0LjUsNDQuNSwwLDAsMSwxNSwxMS44LDQ2LjIsNDYuMiwwLDAsMSw4LjksMTcuNyw1OC4zLDU4LjMsMCwwLDEsMS4yLDIyLjJjLTEuNiwxMi4zLTIuNywyMy45LTMuMiwzNC44cy0uNSwyMS45LDAsMzMsMS41LDIyLjgsMy4xLDM0LjksMy42LDI1LjcsNi4yLDQwLjVjLjgsNC43LDAsOC40LTIuNiwxMS4xcy02LjEsMy45LTEwLjgsMy45SDM5OGMtNC43LDAtOC4zLTEuMy0xMC45LTMuOXMtMy40LTYuNC0yLjYtMTEuMWMuNC0yLjgsMS4zLTcuNiwyLjUtMTQuM3MyLjQtMTQuNSwzLjctMjMuMSwyLjItMTcuOSwzLTI3LjZhMjE2LjksMjE2LjksMCwwLDAsLjYtMjcuN2MtLjQtOC43LTIuNC0xNS4zLTYuMS0xOS42cy03LjktNi40LTEyLjUtNi40LTguMywyLTEyLDUuOC01LjksOS44LTYuNywxNy44LjEsMTQuMy41LDIxLjQuOCwxNC41LDEuNiwyMi4yLDEuOSwxNS43LDMuMSwyNC4yLDIuNiwxNy41LDQuMywyNy4zYy44LDQuNy0uMSw4LjQtMi42LDExLjFzLTYuMiwzLjktMTAuOSwzLjlIMjkzLjNxLTcuMSwwLTEwLjgtMy45Yy0yLjYtMi43LTMuNC02LjQtMi42LTExLjEuNC0yLjgsMS4yLTcuNiwyLjQtMTQuM3MyLjUtMTQuNSwzLjctMjMuMSwyLjItMTcuOSwzLjEtMjcuNmEyMTYuOSwyMTYuOSwwLDAsMCwuNi0yNy43Yy0uNC04LjctMi41LTE1LjMtNi4xLTE5LjdzLTcuOS02LjYtMTIuNi02LjYtOC45LDIuMi0xMi43LDYuNi01LjksMTEtNi4zLDE5LjdhMjIwLjQsMjIwLjQsMCwwLDAsLjYsMjcuOWMuOSw5LjgsMS45LDE5LDMuMSwyNy43czIuNSwxNi4zLDMuNywyMy4xLDIsMTEuNCwyLjQsMTRjLjgsNC43LDAsOC40LTIuNiwxMS4xcy02LjEsMy45LTEwLjgsMy45SDE4OC43Yy00LjcsMC04LjMtMS4zLTEwLjktMy45cy0zLjQtNi40LTIuNi0xMS4xYzIuMy0xMi40LDQuMS0yMy45LDUuNS0zNC40czIuNS0yMC41LDMuMi0zMCwxLjEtMTguNywxLTI3LjctLjUtMTguMi0xLjEtMjcuNy0xLjctMTkuNC0zLjItMjkuOS0zLjMtMjItNS40LTM0LjVjLS44LTQuNy4xLTguMywyLjYtMTFzNi4yLTQsMTAuOS00aDQ2LjJjNC4zLDAsNy42LjYsOS45LDEuOXM0LjEsMy42LDUuMSw3LjIsMS40LDguNCwxLjIsMTQuNi0uOSwxNC40LTIuMSwyNC40Yy0uNCwyLjguMSw1LDEuNyw2LjZhNi45LDYuOSwwLDAsMCw1LDIuMiw3LjQsNy40LDAsMCwwLDQuNi0xLjZjMS40LTEuMiwyLjMtMywyLjgtNS43LDIuNi0xOC4xLDgtMzEsMTYuMi0zOC41czE5LjItMTEuMywzMy4zLTExLjFhNTAuOCw1MC44LDAsMCwxLDE4LjEsMy4xLDMxLjEsMzEuMSwwLDAsMSwxMyw5LDM0LjgsMzQuOCwwLDAsMSw3LDE1YzEuMyw2LDEuMywxMy4yLS4xLDIxLjYtLjQsMy4zLDAsNS43LDEuMyw3LjNhNi4xLDYuMSwwLDAsMCw0LjgsMi41LDYuNyw2LjcsMCwwLDAsNC40LTEuN0E5LjksOS45LDAsMCwwLDM2NCw0NDQuNVoiLz48cGF0aCBkPSJNNTcwLDUxMGE3LjMsNy4zLDAsMCwwLTUuNCwxLjksNi44LDYuOCwwLDAsMC0yLjMsNC4yLDguNiw4LjYsMCwwLDAsMS4xLDUuMSw5LjgsOS44LDAsMCwwLDQuNCw0LjFjNi4zLDIuOSwxNC4zLDQuMywyMy45LDQuM2ExMTMsMTEzLDAsMCwwLDMyLjktNS4yLDkxLjUsOTEuNSwwLDAsMCwzMC43LTE1LjksMTEuNCwxMS40LDAsMCwxLDcuNy0zLjEsNi41LDYuNSwwLDAsMSw0LjMsMS43cTEuOCwxLjYsMS44LDUuN3Y1NS43YTI2LjMsMjYuMywwLDAsMS04LjcsMjAuMiw2Ni44LDY2LjgsMCwwLDEtMjEsMTIuOCwxMDkuNywxMDkuNywwLDAsMS0yNS40LDYuOSwxNTQuOSwxNTQuOSwwLDAsMS0yMiwyYy0xNi41LDAtMzEuNC0yLjctNDQuNy04YTk3LjMsOTcuMywwLDAsMS0zNC4xLTIyLjYsOTkuNCw5OS40LDAsMCwxLTIxLjktMzUuNWMtNS4xLTEzLjktNy42LTI5LjQtNy42LTQ2LjVzMi40LTMxLjQsNy4yLTQ0LjdhOTcsOTcsMCwwLDEsMjAuNS0zNCw4OC45LDg4LjksMCwwLDEsMzIuNC0yMS41YzEyLjctNSwyNy03LjUsNDIuNy03LjUsMjQuNywwLDQzLjgsNS4yLDU3LjUsMTUuNnMyMC41LDI1LjEsMjAuNSw0NGE0OC40LDQ4LjQsMCwwLDEtNi42LDI1LDU3LjEsNTcuMSwwLDAsMS0xOC42LDE5cS0xMi4xLDcuOC0yOS43LDEyQzU5Ny45LDUwOC42LDU4NC43LDUxMCw1NzAsNTEwWm0tMTQuNy0yMy44YzQuNywwLDktMS45LDEzLTUuNUE0OS41LDQ5LjUsMCwwLDAsNTc4LjUsNDY3YTcyLjYsNzIuNiwwLDAsMCw2LjUtMTcuNCw2MS42LDYxLjYsMCwwLDAsMS42LTE3LjFjLS4zLTUuMi0xLjYtOS40LTMuOS0xMi40cy02LTQuMS0xMC45LTMuMS03LjgsMy4xLTExLjIsNi43YTUxLjYsNTEuNiwwLDAsMC04LjUsMTMuMiw3MS43LDcxLjcsMCwwLDAtNS40LDE2LjQsNjUuOCw2NS44LDAsMCwwLTEuNSwxNiwyOS4yLDI5LjIsMCwwLDAsMi43LDEyLjFDNTQ5LjYsNDg0LjYsNTUyLDQ4Ni4yLDU1NS4zLDQ4Ni4yWiIvPjxwYXRoIGQ9Ik03NzEuOSw0NDUuMmMzLjktMTcuMiwxMC43LTMwLjIsMjAuNS0zOS4xczIyLjMtMTMuMiwzNy40LTEzQTQ3LjQsNDcuNCwwLDAsMSw4NjYuNSw0MTBhNDkuNSw0OS41LDAsMCwxLDExLDM5LjFjLTEuNiwxMi4zLTIuNywyMy45LTMuMiwzNC44cy0uNSwyMS45LDAsMzMsMS41LDIyLjgsMywzNC45LDMuNywyNS43LDYuMyw0MC41Yy44LDQuNywwLDguNC0yLjYsMTEuMXMtNi4yLDMuOS0xMC45LDMuOUg4MTAuNWMtNC43LDAtOC4xLTEuMy0xMC4xLTMuOXMtMy4yLTYuNC0zLjQtMTEuMWExNTguMywxNTguMywwLDAsMSwxLjEtMjMuMmMuOS03LjQsMi0xNC44LDMuMi0yMi4yczIuNC0xNSwzLjUtMjIuNmExNzQuMywxNzQuMywwLDAsMCwxLjctMjQuN2MuMi04LjctMi0xNS4zLTYuNi0xOS43cy05LjUtNi42LTE0LjgtNi42LTEwLjMsMi4yLTE0LjksNi42LTYuOCwxMS02LjgsMTkuN2ExNzYuMiwxNzYuMiwwLDAsMCwxLjYsMjQuOGMxLjIsNy44LDIuMywxNS4zLDMuNiwyMi43czIuMywxNC43LDMuMywyMi4xYTEyNi4yLDEyNi4yLDAsMCwxLC45LDIzLjFxLS4zLDcuMS0zLjMsMTEuMWMtMi4xLDIuNi01LjQsMy45LTEwLjEsMy45SDY5OS43Yy00LjcsMC04LjMtMS4zLTEwLjktMy45cy0zLjQtNi40LTIuNi0xMS4xYzIuMy0xMi40LDQuMS0yMy45LDUuNi0zNC40czIuNC0yMC41LDMuMi0zMCwxLTE4LjcuOS0yNy43LS41LTE4LjItMS4xLTI3LjctMS43LTE5LjQtMy4yLTI5LjktMy4zLTIyLTUuNC0zNC41Yy0uOC00LjcuMS04LjMsMi42LTExczYuMi00LDEwLjktNGg0Ni4yYTI0LjksMjQuOSwwLDAsMSwxMS44LDIuNSwxMi45LDEyLjksMCwwLDEsNi4xLDguMXExLjcsNS43LjksMTVhMTkxLjUsMTkxLjUsMCwwLDEtMy44LDIzLjRjLS42LDIuOS0uMyw0LjkuOSw2LjNhNS44LDUuOCwwLDAsMCw0LjMsMiw2LjEsNi4xLDAsMCwwLDMuNS0xLjNBNi4zLDYuMywwLDAsMCw3NzEuOSw0NDUuMloiLz48cGF0aCBkPSJNOTczLjUsNDYyLjljMC0uMi0uMS0uMy0uMS0uNS01LjctMTUuNS00NC44LDEuMy01My4xLDUuMWEyMSwyMSwwLDAsMS04LjgsMi4xYy03LjIsMC0xMC44LTQuNS0xMC44LTEzLjRWNDA4LjFxMC0xNSwxNS0xNUgxMDczcTE1LDAsMTUsMTV2NDguMWMwLDcuOS00LjMsMTIuNC0xMi44LDEzLjRhMzUuMywzNS4zLDAsMCwxLTEwLjYtLjRjLTQtLjctOC4xLTEuNi0xMi40LTIuNWwtMTMtMi42YTY3LjgsNjcuOCwwLDAsMC0xMi4xLTEuMiwzOC4zLDM4LjMsMCwwLDAtMTMuNywyLjQsMzUuMiwzNS4yLDAsMCwwLTExLjIsNi45LDMzLjMsMzMuMywwLDAsMC03LjUsMTAuNCwzMS42LDMxLjYsMCwwLDAtMi44LDEzLDI0LjYsMjQuNiwwLDAsMCwzLjQsMTIuNywyNy44LDI3LjgsMCwwLDAsOS4yLDkuNSw0NS42LDQ1LjYsMCwwLDAsMTMuNiw2LDYxLjgsNjEuOCwwLDAsMCwxNi4xLDIuMSw2Myw2MywwLDAsMCwxOS4yLTIuOSw1MC4yLDUwLjIsMCwwLDAsMTcuNS05LjNjMy0yLjQsNS44LTMuNyw4LjItMy43LDQuNywwLDcuMSwzLjEsNy4xLDkuMnY1MmMwLDcuOC0yLjQsMTQuMS03LjIsMTguOHMtMTEuNyw4LjYtMjAuNywxMS4yYTIzMC42LDIzMC42LDAsMCwxLTI5LjUsNi40LDE3NS4yLDE3NS4yLDAsMCwxLTI3LjQsMi4yYy0yMi41LDAtMzkuNi00LjUtNTguOC0xNi01LjctMy41LTExLjYtNy40LTE0LjQtMTMuNS0yLTQuNC0yLjItOS4zLTIuMy0xNC4xLS40LTEwLjgtLjYtMjEuOSwzLjYtMzEuOSw5LTIxLjMsMzYuMy0zMS43LDQyLjUtNTQuMWE2Nyw2NywwLDAsMCwxLjctMTIuNkExMC42LDEwLjYsMCwwLDAsOTczLjUsNDYyLjlaIi8+PHBhdGggZD0iTTgwOC44LDI2NC41YzEwLjEtMS42LDE5LjgtNS40LDMwLjEtNS43czIxLDEuOCwzMC45LDUuMywxMy40LDI0LjgsNy43LDMzLjYtMTcuMyw5LjMtMjcuMSw3LjMtMTkuNC02LjEtMjkuMy00LjdjLTE2LDIuNC0yNi41LDEzLjItMjYuMiwyOS4xYTUxLjEsNTEuMSwwLDAsMCwyLjMsMTMuOCw1Ny43LDU3LjcsMCwwLDAsNS4zLDEyLjNjMi4zLDQuMSwyLjcsNy42LDEuMSwxMC42cy00LjcsNC41LTkuNCw0LjZsLTY0LjgsMS4yYy00LjcuMS04LjQtMS4xLTExLTMuOHMtMy41LTYuMi0yLjgtMTFjMi0xMi41LDMuNy0yNCw0LjktMzQuNnMyLjEtMjAuNiwyLjctMzAuMS43LTE4LjguNC0yNy44LS44LTE4LjMtMS42LTI3LjgtMi0xOS41LTMuOC0zMC0zLjctMjEuOS02LTM0LjRxLTEuNC02LjcsMi40LTEwLjh0MTAuOC00LjVsMzcuNS0xLjdjMTEtLjUsMjEuOS0uOSwzMi44LTEuMXMyMS44LS4zLDMzLS4ybDM3LjMuNGMxMCwuMywxNS4xLDUuMiwxNS4zLDE0LjhsLjksNDcuMmMwLDQuMS0xLDcuNS0zLjIsMTAuMmExMC43LDEwLjcsMCwwLDEtOC4yLDQuMiwxMy4xLDEzLjEsMCwwLDEtNS42LTEuNSwxMTguOCwxMTguOCwwLDAsMC0yMS45LTcuOCw4NCw4NCwwLDAsMC0yMS42LTIuN0E0Ny41LDQ3LjUsMCwwLDAsODA4LDIyMWMtNi41LDIuMi0xMS4yLDUuOC0xNCwxMC44LTcsMTIuOS05LjQsMzUuNiwxMC45LDMzLjJaIi8+PHBhdGggZD0iTTEwMDYuOSwyNjBjMTAuMS0xLjcsMTkuOC01LjUsMzAuMS02czIxLDEuNiwzMSw1LDEzLjYsMjQuNiw4LDMzLjUtMTcuMiw5LjUtMjcsNy42LTE5LjUtNi0yOS40LTQuNGMtMTYsMi42LTI2LjMsMTMuNS0yNS44LDI5LjRhNDYuNCw0Ni40LDAsMCwwLDIuNCwxMy43LDUzLjIsNTMuMiwwLDAsMCw1LjQsMTIuM2MyLjQsNCwyLjgsNy42LDEuMiwxMC42cy00LjYsNC42LTkuMyw0LjdsLTY0LjgsMS45Yy00LjcuMS04LjQtMS4xLTExLTMuN3MtMy42LTYuMi0yLjktMTAuOWMxLjktMTIuNiwzLjQtMjQuMSw0LjUtMzQuN3MxLjktMjAuNiwyLjMtMzAuMi41LTE4LjguMS0yNy44LTEtMTguMi0xLjktMjcuNy0yLjItMTkuNS00LjEtMzAtMy45LTIxLjktNi4zLTM0LjNjLTEtNC41LS4yLTguMSwyLjMtMTAuOHM2LTQuMywxMC43LTQuNmwzNy40LTIuMmMxMS4xLS42LDIyLTEuMSwzMi44LTEuNHMyMS45LS41LDMzLS41aDM3LjNjMTAuMS4yLDE1LjIsNSwxNS41LDE0LjZsMS40LDQ3LjNhMTUsMTUsMCwwLDEtMy4xLDEwLjIsMTAuNiwxMC42LDAsMCwxLTguMiw0LjIsMTIuMiwxMi4yLDAsMCwxLTUuNS0xLjMsMTEzLjQsMTEzLjQsMCwwLDAtMjIuMS03LjcsODIuOSw4Mi45LDAsMCwwLTIxLjUtMi40LDQ4LjcsNDguNywwLDAsMC0xMy44LDIuMmMtNi41LDIuMy0xMS4xLDUuOS0xMy44LDExLTYuOSwxMi45LTksMzUuNiwxMS4zLDMzLjFaIi8+PC9zdmc+">
   <nav id="filtros" class="vidrio" aria-label="Tipos de aviso"></nav>
@@ -625,6 +640,7 @@ body #manual-ensamble #escena{position:absolute;inset:0;width:100%;height:100%;t
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
     <span>Volver</span>
   </button>
+  <button id="abrir-manual" class="control" type="button" aria-controls="manual-ensamble" hidden>Manual de ensamble</button>
 </div>
 <aside class="ficha vidrio" id="ficha" aria-labelledby="f-nombre">
  <div class="ficha-barra" id="ficha-barra">
@@ -679,10 +695,6 @@ body #manual-ensamble #escena{position:absolute;inset:0;width:100%;height:100%;t
     <h2>Medidas</h2><dl id="f-medidas"></dl>
     <h2>Materiales</h2><dl id="f-materiales"></dl>
     <h2>Opciones de arte</h2><ul id="f-arte"></ul>
-    <section id="f-manuales" hidden>
-      <h2>Manuales</h2>
-      <button id="abrir-manual" class="control" type="button" aria-haspopup="dialog">Manual de ensamble</button>
-    </section>
   </details>
  </div>
 </aside>
@@ -693,13 +705,6 @@ body #manual-ensamble #escena{position:absolute;inset:0;width:100%;height:100%;t
   <div id="arte-color-movil" hidden></div>
 </div>
 <div class="carga" id="carga" role="status">Cargando el showroom…</div>
-<dialog id="manual-ensamble" aria-labelledby="manual-producto">
-  <div class="manual-barra">
-    <button id="salir-manual" class="control" type="button" autofocus>Salir del manual de ensamble</button>
-    <h1 id="manual-producto"></h1>
-  </div>
-  <p class="manual-herramientas"><strong>Herramientas que necesitas</strong> <span id="manual-llaves"></span></p>
-</dialog>
 <template id="manual-plegable">
 <div class="guia">
       <section class="visor" aria-label="Animación de ensamble">
@@ -8671,11 +8676,13 @@ for (const [tipo] of TIPOS.slice(1)) {
   paradaEscritorio += 0.2;
 }
 const canvas = $('escena');
-const dialogoManual = $('manual-ensamble');
+const visorCatalogo = $('visor-catalogo');
+const panelManual = $('manual-ensamble');
+let manualActivo;
 let marcoPendiente = 0;
 let escenaLista = false;
 function solicitarCuadro() {
-  if (!escenaLista || marcoPendiente || dialogoManual.open) return;
+  if (!escenaLista || marcoPendiente || manualActivo) return;
   marcoPendiente = requestAnimationFrame(cuadro);
 }
 function invalidarEscena() {
@@ -10465,7 +10472,7 @@ function gestoDeCamara() {
   }, 100);
 }
 function medir() {
-  if (dialogoManual.open) return;
+  if (manualActivo) return;
   const cambiaModo = modoEscritorio !== escritorio.matches;
   const seleccionado = cambiaModo ? movimientoFila?.destino ?? avisoCentral : null;
   if (cambiaModo) {
@@ -10607,7 +10614,7 @@ function mostrarFicha(aviso) {
   dibujarInformacion();
   abrirPasoInformacion(seleccionesInformacion().some(([, seleccion]) => Object.values(seleccion.informacion).some(Boolean)));
   especificaciones.open = false;
-  $('f-manuales').hidden = !producto.manual;
+  $('abrir-manual').hidden = !producto.manual;
   $('f-nombre').textContent = producto.nombre;
   $('ficha').dataset.codigo = aviso.id;
   const conPintura = aviso.modelo.children.some(malla => malla.material === aviso.pintura);
@@ -10670,35 +10677,61 @@ const cabeceraFicha = $('ficha-cabecera');
 const barraFicha = $('ficha-barra');
 const opcionesFicha = $('ficha-opciones');
 const especificaciones = $('especificaciones');
-const anclaCanvas = document.createComment('Visor del catálogo');
-canvas.before(anclaCanvas);
 const manualesPreparados = new Map();
-let manualActivo;
+
+function prepararGuiaManual(id) {
+  const guia = $(`manual-${id}`).content.firstElementChild.cloneNode(true);
+  const mandos = document.createElement('div');
+  mandos.className = 'mandos';
+  const pasoBreve = document.createElement('div');
+  pasoBreve.className = 'paso-breve';
+  pasoBreve.setAttribute('aria-live', 'polite');
+  pasoBreve.append(guia.querySelector('#contador'), guia.querySelector('#titulo'));
+  mandos.append(guia.querySelector('.reproductor'), guia.querySelector('nav'), guia.querySelector('.navegacion'), pasoBreve);
+
+  const info = document.createElement('details');
+  info.className = 'manual-info';
+  const resumen = document.createElement('summary');
+  resumen.textContent = 'Instrucciones, piezas y herramientas';
+  const herramientas = document.createElement('p');
+  const etiqueta = document.createElement('strong');
+  etiqueta.textContent = 'Herramientas que necesitas';
+  herramientas.append(etiqueta, ' ' + PRODUCTOS[id].manual.herramientas);
+  const contenido = guia.querySelector('.contenido-paso');
+  contenido.prepend(herramientas);
+  info.append(resumen, contenido);
+
+  guia.replaceChildren(guia.querySelector('#estado'), guia.querySelector('#gesto'), mandos, info);
+  return { guia, info };
+}
 
 async function mostrarManual(id) {
   const producto = PRODUCTOS[id];
   let manual = manualesPreparados.get(id);
   if (!manual) {
-    const guia = $(`manual-${id}`).content.firstElementChild.cloneNode(true);
-    manual = { guia, visor: guia.querySelector('.escena') };
+    manual = prepararGuiaManual(id);
     manualesPreparados.set(id, manual);
   }
   cancelarGestosEscena();
   tomarControlDetalle();
-  manualActivo = manual;
-  $('manual-producto').textContent = producto.nombre;
-  $('manual-llaves').textContent = producto.manual.herramientas;
-  $('manual-llaves').parentElement.before(manual.guia);
-  manual.visor.prepend(canvas);
+  const sesion = { manual };
+  manualActivo = sesion;
+  manual.info.open = false;
+  panelManual.append(manual.guia);
+  panelManual.hidden = false;
+  visorCatalogo.dataset.manual = document.body.dataset.manual = '';
+  visorCatalogo.scrollTop = 0;
   canvas.setAttribute('aria-describedby', 'gesto');
-  dialogoManual.showModal();
+  canvas.setAttribute('aria-label', `Vista 3D del ensamble de ${producto.nombre}`);
+  $('salir-manual').focus({ preventScroll: true });
   renderer.clear();
   try {
     const modulo = await import(producto.manual.modulo);
-    if (manualActivo !== manual) return;
+    if (manualActivo !== sesion) return;
     manual.ensamble ??= modulo.prepararEnsamble(manual.guia, canvas, renderer);
     manual.ensamble.abrir();
   } catch (error) {
+    if (manualActivo !== sesion) return;
     console.error(error);
     manual.guia.querySelector('#estado').textContent = 'No se pudo abrir el modelo 3D.';
   }
@@ -10706,40 +10739,39 @@ async function mostrarManual(id) {
 
 $('abrir-manual').onclick = () => {
   const id = detalle?.aviso.id;
-  if (!PRODUCTOS[id]?.manual || dialogoManual.open) return;
-  history.pushState({ ...history.state, manualEnsamble: id }, '');
+  if (!PRODUCTOS[id]?.manual || manualActivo) return;
+  if (history.state?.manualEnsamble !== id) history.pushState({ ...history.state, manualEnsamble: id }, '');
   mostrarManual(id);
 };
 
 let saliendoManual = false;
 function salirManual() {
-  if (saliendoManual) return;
+  if (!manualActivo || saliendoManual) return;
   saliendoManual = true;
   history.back();
 }
 
 $('salir-manual').onclick = salirManual;
-dialogoManual.addEventListener('cancel', evento => {
+addEventListener('keydown', evento => {
+  if (evento.key !== 'Escape' || !manualActivo) return;
   evento.preventDefault();
   salirManual();
-});
-dialogoManual.addEventListener('click', evento => {
-  if (evento.target !== dialogoManual) return;
-  const { left, top, right, bottom } = dialogoManual.getBoundingClientRect();
-  if (evento.clientX < left || evento.clientX > right || evento.clientY < top || evento.clientY > bottom) salirManual();
 });
 addEventListener('popstate', () => {
   saliendoManual = false;
   const id = detalle?.aviso.id;
   if (id && history.state?.manualEnsamble === id && PRODUCTOS[id].manual) {
-    if (!dialogoManual.open) mostrarManual(id);
-  } else if (dialogoManual.open) {
-    manualActivo.ensamble?.cerrar();
-    anclaCanvas.after(canvas);
-    canvas.removeAttribute('aria-describedby');
-    manualActivo.guia.remove();
+    if (!manualActivo) mostrarManual(id);
+  } else if (manualActivo) {
+    const { manual } = manualActivo;
+    manual.ensamble?.cerrar();
+    manual.guia.remove();
     manualActivo = undefined;
-    dialogoManual.close();
+    panelManual.hidden = true;
+    delete visorCatalogo.dataset.manual;
+    delete document.body.dataset.manual;
+    canvas.removeAttribute('aria-describedby');
+    canvas.setAttribute('aria-label', 'Showroom 3D de avisos MUFFMENT');
     medir();
     $('abrir-manual').focus({ preventScroll: true });
   }
@@ -12700,7 +12732,7 @@ function tomarControlDetalle() {
   }
 }
 function iniciarGestoEscena(e, aviso = null) {
-  if (dialogoManual.open || e.button !== 0) return;
+  if (manualActivo || e.button !== 0) return;
   // Un toque primario nuevo también recupera la fila si el webview perdió el fin del anterior.
   if (e.isPrimary && punteros.size) cancelarGestosEscena();
   tomarControlDetalle();
@@ -12829,7 +12861,7 @@ let distanciaRueda = 0;
 let ultimoGiroRueda = 0;
 function girarRuedaEscena(e) {
   e.preventDefault();
-  if (dialogoManual.open || !avisoCentral || punteros.size) return;
+  if (manualActivo || !avisoCentral || punteros.size) return;
   const unidad = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
   const horizontal = e.deltaX || (e.shiftKey ? e.deltaY : 0);
   if (detalle && !horizontal) {
@@ -12848,7 +12880,7 @@ function girarRuedaEscena(e) {
 canvas.addEventListener('wheel', girarRuedaEscena, { passive: false });
 pines.addEventListener('wheel', girarRuedaEscena, { passive: false });
 document.addEventListener('keydown', e => {
-  if (dialogoManual.open || carritoPanel.open || e.defaultPrevented) return;
+  if (manualActivo || carritoPanel.open || e.defaultPrevented) return;
   if (e.key === 'Escape' && e.target.closest('.info-ayuda[aria-expanded="true"]')) {
     e.target.setAttribute('aria-expanded', 'false');
     return;
@@ -12950,7 +12982,7 @@ function dibujarEscena(camara) {
 const suave = k => k * k * (3 - 2 * k);
 function cuadro(t) {
   marcoPendiente = 0;
-  if (dialogoManual.open) return;
+  if (manualActivo) return;
   dibujandoCuadro = true;
   try {
     moverLamina(t);
