@@ -1,0 +1,136 @@
+@font-face {
+  font-family: "Bagel Fat One";
+  src: url("./recursos/bagel.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("./recursos/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --tinta: #202020;
+  --gris: #5d5d5d;
+  --azul: #3236b7;
+  --fondo: #f5f5f5;
+  --borde: #dedcd7;
+  --papel: #fff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 500 15px/1.55 Manrope, system-ui, sans-serif;
+}
+button, a { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+.barra {
+  min-height: 64px;
+  padding: 0 max(18px, calc((100% - 1240px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--borde);
+  background: var(--papel);
+}
+.volver, .marca { display: inline-flex; align-items: center; min-height: 44px; }
+.volver { text-decoration: none; gap: 7px; font-size: 13px; font-weight: 750; }
+.volver:hover { text-decoration: underline; }
+.marca img { width: 108px; height: 25px; object-fit: contain; }
+main { width: min(100% - 32px, 1240px); margin: 0 auto 44px; }
+.encabezado { padding: 20px 0 16px; }
+.encabezado p, #contador {
+  margin: 0 0 3px;
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 800;
+}
+.encabezado p span { color: var(--gris); margin-left: 4px; }
+h1 {
+  margin: 0;
+  font: 400 clamp(36px, 6vw, 70px)/1.06 "Bagel Fat One", Manrope, sans-serif;
+}
+.guia { display: grid; align-items: start; gap: 14px; }
+.visor, .instrucciones {
+  min-width: 0;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--papel);
+}
+.visor { overflow: hidden; }
+.escena {
+  position: relative;
+  height: clamp(270px, 42svh, 380px);
+  background: radial-gradient(ellipse at 50% 35%, #fffdf8, #e9e6de);
+  overflow: hidden;
+}
+canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { outline-offset: -4px; }
+#gesto, #estado {
+  position: absolute;
+  inset: auto 0 8px;
+  margin: 0;
+  text-align: center;
+  color: var(--gris);
+  font-size: 12px;
+  font-weight: 750;
+  pointer-events: none;
+}
+#estado { inset: 46% 12px auto; font-size: 14px; }
+.reproductor {
+  display: grid;
+  grid-template-columns: auto minmax(36px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 10px;
+}
+.reproductor button { padding: 0 4px; border: 0; background: transparent; font-size: 12px; }
+.reproductor button, .navegacion button, .pasos button { min-height: 44px; font-weight: 800; }
+#progreso { width: 100%; min-height: 44px; margin: 0; accent-color: var(--azul); }
+.instrucciones { padding: 16px; }
+.pasos {
+  list-style: none;
+  padding: 0 0 14px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--borde);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.pasos button, .navegacion button {
+  width: 100%;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+}
+button[aria-current="step"], #siguiente { background: var(--azul); color: white; border-color: var(--azul); }
+h2 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 31px); line-height: 1.15; letter-spacing: -.035em; }
+#indicacion { margin: 0 0 12px; }
+#piezas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#piezas li { padding: 4px 9px; border-radius: 99px; background: var(--fondo); font-size: 12px; }
+.navegacion { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 20px; }
+.manual { margin: 14px 0 0; color: var(--gris); font-size: 12px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 850px) {
+  .barra { min-height: 76px; }
+  main { width: min(100% - 72px, 1240px); }
+  .encabezado { padding: 32px 0 25px; }
+  .guia { grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr); gap: 20px; }
+  .escena { height: clamp(420px, 57svh, 640px); }
+  .instrucciones { padding: 24px; }
+  .reproductor { padding: 7px 18px; grid-template-columns: 104px 1fr 104px; gap: 15px; }
+  .reproductor button { font-size: 13px; }
+}

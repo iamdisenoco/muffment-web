@@ -4,6 +4,7 @@ const pages = new Set([
   "/bienvenida",
   "/preguntas-frecuentes",
   "/mundo",
+  "/mundo/ensamble/plegable",
   "/carrito",
   "/pago",
   "/gracias",

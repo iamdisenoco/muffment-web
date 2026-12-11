@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copias sin modificar del motor y los cargadores del showroom.
+    "public/mundo/ensamble/recursos/*.js",
   ]),
 ]);
 

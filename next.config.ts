@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // (copia de showroom-fuente/dist/showroom.html en public/mundo/index.html).
   async rewrites() {
     return [
+      { source: "/mundo/ensamble/plegable", destination: "/mundo/ensamble/plegable.html" },
       { source: "/mundo", destination: "/mundo/index.html" },
       // Enlace por producto: /mundo/<código> (ej. /mundo/5437) sirve el mismo
       // showroom; el showroom lee el código desde la dirección.
