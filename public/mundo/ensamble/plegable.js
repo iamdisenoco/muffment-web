@@ -79,7 +79,7 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
   function celebrar(ahora) {
     animacionFinal = 0;
     const segundos = (ahora - final) / 1000;
-    if (activo && segundos < 4 && !movimientoReducido.matches) {
+    if (activo && segundos < 3.2 && !movimientoReducido.matches) {
       visor.dibujar(paso, tiempo, segundos);
       animacionFinal = requestAnimationFrame(celebrar);
     } else if (activo) visor.dibujar(paso, tiempo);
@@ -298,11 +298,13 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
     const finEnganche = 8.6;
     const arandelasPlasticas = [
       { inicio: 1.2, fin: 2.1, lado: 0, n: 0 },
-      { inicio: 4, fin: 4.9, lado: 1, n: 0 },
+      { inicio: 4.1, fin: 5, lado: 1, n: 0 },
       { inicio: 7.1, fin: 8, lado: 1, n: 1 },
       { inicio: 10, fin: 10.9, lado: 0, n: 1 },
     ];
     const centrosBisagra = [0.004175, 0.69128].map(x => v(x, ejeBisagra.y, ejeBisagra.z));
+    const tomaSeguro = { pieza: 2.1, asiento: 3, pausa: 0.65, punto: v(-0.0060267, 0.549962, 0.075014) };
+    const tomaSeparador = { pieza: 1.5, asiento: 2.4, pausa: 0.85, punto: v(-0.0060267, 0.551928441, -0.108575515) };
     const posicionesLlaves = {
       llave_allen: { posicion: v(-0.055, 0.002291, 0.17), giro: new T.Quaternion().setFromAxisAngle(ejeX, Math.PI / 2) },
       llave_fija: { posicion: v(-0.055, 0.003175, 0.24), giro: new T.Quaternion().setFromAxisAngle(v(0, 0, 1), Math.PI / 2) },
@@ -312,8 +314,9 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
         { arandela: 1.05, inicio: 2.5, ritmo: 1, signo: -1, punto: v(-0.0050767, 0.908205, -0.0131115) },
         { arandela: 9.35, inicio: 10.8, ritmo: 0.80, signo: 1, punto: v(0.700532, 0.908205, -0.0131115) },
       ],
-      [{ pieza: 2.1, inicio: 3.65, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.549962, 0.075014) }],
-      [{ pieza: 1.5, inicio: 3.2, ritmo: 1, signo: -1, punto: v(-0.0060267, 0.551928441, -0.108575515) }],
+      ...[tomaSeguro, tomaSeparador].map(toma => [{
+        ...toma, inicio: toma.asiento + toma.pausa, ritmo: 1, signo: -1,
+      }]),
     ];
     const segundos = (indice, t) => t * pasos[indice].duracion / 1000;
 
@@ -321,6 +324,8 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       const p = T.MathUtils.clamp((t - desde) / (hasta - desde), 0, 1);
       return p * p * (3 - 2 * p);
     }
+
+    const espacioBisagra = reloj => (1 - tramo(reloj, 5.05, 5.85)) * 0.018;
 
     function colocar(nombre, { x = 0, y = 0, z = 0, giroX = 0, eje = ejeBisagra } = {}) {
       const pieza = objetos[nombre];
@@ -398,7 +403,7 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
 
       const reloj = segundos(indice, t);
       const alinear = indice === 0 ? tramo(reloj, 0, 1) : 1;
-      const espacio = indice === 0 ? (1 - tramo(reloj, 5.05, 5.85)) * 0.018 : 0;
+      const espacio = indice === 0 ? espacioBisagra(reloj) : 0;
       const abrir = indice < 2 ? 0 : indice === 2 ? tramo(reloj, 0.25, 1.65) : 1;
       // Del mínimo de 4° al STEP abierto a 30°, sin cruzar las remachables.
       const cerrado = (1 - abrir) * T.MathUtils.degToRad(13);
@@ -426,10 +431,12 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       if (indice === 0) {
         for (const { inicio, fin, lado, n } of arandelasPlasticas) {
           if (reloj < inicio) continue;
-          // El hueco entre las H se abre en X. La segunda arandela de cada lado
-          // entra desde el interior, antes de bajar el soporte entre las H.
-          const carrera = n === 0 ? espacio : lado === 0 ? 0.018 : -0.018;
-          colocar(lados[lado].plasticas[n], { x: carrera * (1 - tramo(reloj, inicio, fin)) });
+          // La primera arandela apoya en la oreja exterior y la segunda en
+          // la interior. Ambas acompañan a su oreja al cerrarse el hueco.
+          const haciaDentro = lado === 0 ? 1 : -1;
+          const oreja = (n === 0 ? -espacio : espacio) * haciaDentro;
+          const carrera = (n === 0 ? 0.014 : 0.018) * haciaDentro;
+          colocar(lados[lado].plasticas[n], { x: oreja + carrera * (1 - tramo(reloj, inicio, fin)) });
         }
       }
       lados.forEach(({ plasticas, tornillo, arandela, tuerca }, lado) => {
@@ -442,20 +449,18 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
         }
       });
 
-      const tomaSeguro = tornilleria[1][0];
       if (indice > 2 || (indice === 2 && reloj >= tomaSeguro.pieza)) {
-        const carrera = indice === 2 ? 0.027 * (1 - tramo(reloj, tomaSeguro.pieza, tomaSeguro.pieza + 0.9)) : 0;
+        const carrera = indice === 2 ? 0.027 * (1 - tramo(reloj, tomaSeguro.pieza, tomaSeguro.asiento)) : 0;
         const enganchar = indice > 3 ? 1 : indice === 3 ? tramo(reloj, 7.1, finEnganche) : 0;
         colocar('seguro_49111', { x: -carrera, giroX: (1 - enganchar) * Math.PI / 3, eje: ejeSeguro });
-        if (indice === 2) atornillar('tornillo_A', tomaSeguro, reloj);
+        if (indice === 2) atornillar('tornillo_A', tornilleria[1][0], reloj);
         else colocar('tornillo_A');
       }
 
-      const tomaSeparador = tornilleria[2][0];
       if (indice > 3 || (indice === 3 && reloj >= tomaSeparador.pieza)) {
-        const carrera = indice === 3 ? 0.025 * (1 - tramo(reloj, tomaSeparador.pieza, tomaSeparador.pieza + 0.9)) : 0;
+        const carrera = indice === 3 ? 0.025 * (1 - tramo(reloj, tomaSeparador.pieza, tomaSeparador.asiento)) : 0;
         colocar('separador_B', { x: -carrera });
-        if (indice === 3) atornillar('tornillo_B', tomaSeparador, reloj);
+        if (indice === 3) atornillar('tornillo_B', tornilleria[2][0], reloj);
         else colocar('tornillo_B');
       }
 
@@ -473,28 +478,34 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       }
     }
 
-    const colores = [0x3236b7, 0x4549d4, 0x252890, 0xe8e2d1, 0xd8d1bd];
-    const papel = new T.PlaneGeometry(0.012, 0.022);
+    const colores = [0x3236b7, 0xf3a822, 0xc51d1c, 0xd12b66, 0x2779cd, 0x008f73, 0xe65a18, 0x7a9b00];
+    const papel = new T.PlaneGeometry(0.0055, 0.011);
     const materialesPapel = colores.map(color => new T.MeshBasicMaterial({
       color, side: T.DoubleSide, toneMapped: false,
     }));
-    const confeti = Array.from({ length: 72 }, (_, i) => {
+    const confeti = Array.from({ length: 210 }, (_, i) => {
       const hoja = new T.Mesh(papel, materialesPapel[i % colores.length]);
       hoja.visible = false;
+      hoja.scale.setScalar(0.7 + 0.55 * (i % 13) / 12);
       escena.add(hoja);
       const angulo = i * 2.399963;
-      const fuerza = 0.34 + 0.53 * ((i * 37 % 71) / 71);
-      return { hoja, angulo, fuerza, demora: (i % 8) * 0.055 };
+      const fuerza = 0.25 + 0.75 * ((i * 37 % 211) / 211);
+      return { hoja, angulo, fuerza, demora: (i % 11) * 0.018 };
     });
 
     function dibujarConfeti(t) {
+      const profundidad = 0.8;
+      const semialto = profundidad * Math.tan(T.MathUtils.degToRad(camara.fov / 2));
+      const semiancho = semialto * camara.aspect;
       for (const { hoja, angulo, fuerza, demora } of confeti) {
         const vuelo = t - demora;
-        const altura = 0.63 + vuelo * (0.66 + 0.45 * fuerza) - 0.42 * vuelo ** 2;
-        hoja.visible = vuelo >= 0 && altura > 0 && vuelo < 4;
+        const expansion = (1 - Math.exp(-3.6 * Math.max(0, vuelo))) * fuerza;
+        const altura = -0.18 + vuelo * (0.8 + 0.57 * fuerza) - 0.57 * vuelo ** 2
+          + Math.sin(angulo) * expansion * 0.67;
+        hoja.visible = vuelo >= 0 && altura > -1.08;
         if (!hoja.visible) continue;
-        const expansion = (1 - Math.exp(-1.8 * vuelo)) * fuerza * 1.28;
-        hoja.position.set(0.40 + Math.cos(angulo) * expansion, altura, -0.34 + Math.sin(angulo) * expansion * 0.27);
+        hoja.position.set(Math.cos(angulo) * expansion * semiancho, altura * semialto, -profundidad);
+        camara.localToWorld(hoja.position);
         hoja.rotation.set(angulo + vuelo * 7, angulo - vuelo * 4, angulo + vuelo * 3);
       }
     }
@@ -510,7 +521,6 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
 
     function dibujar(indice, t, tiempoConfeti = -1) {
       posar(indice, t);
-      dibujarConfeti(tiempoConfeti);
       let azimut = -0.54;
       let altura = 0.30;
       if (indice === 4) {
@@ -522,13 +532,14 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
       let acercamiento = 0;
       if (indice === 0) {
         for (const { inicio, fin, lado, n } of arandelasPlasticas) {
-          const enfoque = tramo(reloj, inicio - 0.75, inicio)
-            - tramo(reloj, fin + espera, fin + espera + 0.60);
+          const enfoque = tramo(reloj, inicio - 0.4, inicio)
+            - tramo(reloj, fin + espera, fin + espera + 0.4);
           if (enfoque <= 0) continue;
           primerPlano = centrosBisagra[lado].clone();
           if (n === 1) primerPlano.x += lado === 0 ? 0.005175 : -0.005175;
+          primerPlano.x += (lado === n ? -1 : 1) * espacioBisagra(reloj);
           acercamiento = enfoque;
-          azimut = T.MathUtils.lerp(azimut, (lado === 0 ? -1 : 1) * (n === 0 ? 0.49 : -0.42), enfoque);
+          azimut = T.MathUtils.lerp(azimut, (lado === 0 ? 1 : -1) * (n === 0 ? 0.49 : 0.42), enfoque);
           altura = T.MathUtils.lerp(altura, 0.68, enfoque);
         }
       }
@@ -605,6 +616,7 @@ export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []
         const detalle = blanco.addScaledVector(haciaCamara, Math.max(0.10, distanciaLibre, radio * zoom));
         camara.position.lerp(detalle, acercamiento);
       }
+      dibujarConfeti(tiempoConfeti);
       renderer.render(escena, camara);
     }
 
