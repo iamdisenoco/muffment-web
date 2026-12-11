@@ -27,11 +27,17 @@
           <canvas id="modelo" aria-label="Vista 3D del Plegable Grande" aria-describedby="gesto" tabindex="0"></canvas>
           <p id="estado" role="status">Cargando el modelo 3D…</p>
         </div>
-        <p id="gesto" hidden>Arrastra para girar <span class="solo-lector">o usa las flechas del teclado.</span></p>
+        <p id="gesto" hidden>Arrastra para girar. Acerca con la rueda o pellizcando el visor.</p>
         <div class="reproductor">
           <button id="reproducir" type="button" disabled>Reproducir</button>
           <input id="progreso" type="range" min="0" max="1000" value="0" aria-label="Progreso de la animación" disabled>
           <button id="centrar" type="button" disabled>Centrar vista</button>
+          <select id="velocidad" aria-label="Velocidad de la animación" disabled>
+            <option value="1">×1</option>
+            <option value="1.5">×1,5</option>
+            <option value="1.75">×1,75</option>
+            <option value="2">×2</option>
+          </select>
         </div>
       </section>
       <section class="instrucciones" aria-label="Instrucciones">
@@ -45,6 +51,7 @@
           </ol>
         </nav>
         <div class="contenido-paso">
+          <p class="herramientas"><strong>Herramientas que necesitas</strong> Llave Allen de 5/32″ para los tornillos button y llave fija de 1/2″ para las tuercas de seguridad.</p>
           <div class="detalle" aria-live="polite" aria-atomic="true">
             <p id="contador">Paso 1 de 5</p>
             <h2 id="titulo">Alinea las bisagras</h2>
