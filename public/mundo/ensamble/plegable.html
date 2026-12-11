@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía de ensamble en 3D del aviso Plegable Grande de MUFFMENT.">
+  <title>Ensamble del Plegable Grande · MUFFMENT</title>
+  <link rel="stylesheet" href="/mundo/ensamble/plegable.css">
+  <script defer src="/mundo/ensamble/recursos/three.min.js"></script>
+  <script defer src="/mundo/ensamble/recursos/GLTFLoader.js"></script>
+  <script defer src="/mundo/ensamble/recursos/RGBELoader.js"></script>
+  <script type="module" src="/mundo/ensamble/plegable.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <a href="/mundo" class="volver"><span aria-hidden="true">←</span> Volver a la tienda</a>
+    <a href="/mundo" class="marca"><img src="/mundo/ensamble/recursos/muffment.svg" alt="MUFFMENT"></a>
+  </header>
+  <main>
+    <div class="encabezado">
+      <p>Guía de ensamble <span>· 5408-6</span></p>
+      <h1>Plegable Grande</h1>
+    </div>
+    <div class="guia">
+      <section class="visor" aria-label="Animación de ensamble">
+        <div class="escena">
+          <canvas id="modelo" aria-label="Vista 3D del Plegable Grande" aria-describedby="gesto" tabindex="0"></canvas>
+          <p id="estado" role="status">Cargando el modelo 3D…</p>
+        </div>
+        <p id="gesto" hidden>Arrastra para girar. Acerca con la rueda o pellizcando el visor.</p>
+        <div class="reproductor">
+          <button id="reproducir" type="button" disabled>Reproducir</button>
+          <input id="progreso" type="range" min="0" max="1000" value="0" aria-label="Progreso de la animación" disabled>
+          <button id="centrar" type="button" disabled>Centrar vista</button>
+          <select id="velocidad" aria-label="Velocidad de la animación" disabled>
+            <option value="1">×1</option>
+            <option value="1.5">×1,5</option>
+            <option value="1.75">×1,75</option>
+            <option value="2">×2</option>
+          </select>
+        </div>
+      </section>
+      <section class="instrucciones" aria-label="Instrucciones">
+        <nav aria-label="Pasos de ensamble">
+          <ol class="pasos">
+            <li><button type="button" data-paso="0" aria-label="Paso 1. Alinea las bisagras" aria-current="step">1</button></li>
+            <li><button type="button" data-paso="1" aria-label="Paso 2. Fija las bisagras">2</button></li>
+            <li><button type="button" data-paso="2" aria-label="Paso 3. Monta el seguro en la H-A">3</button></li>
+            <li><button type="button" data-paso="3" aria-label="Paso 4. Engancha el seguro en la H-B">4</button></li>
+            <li><button type="button" data-paso="4" aria-label="Paso 5. Cuelga el tablero">5</button></li>
+          </ol>
+        </nav>
+        <div class="contenido-paso">
+          <p class="herramientas"><strong>Herramientas que necesitas</strong> Llave Allen de 5/32″ para los tornillos button y llave fija de 1/2″ para las tuercas de seguridad.</p>
+          <div class="detalle" aria-live="polite" aria-atomic="true">
+            <p id="contador">Paso 1 de 5</p>
+            <h2 id="titulo">Alinea las bisagras</h2>
+            <p id="indicacion">Alinea las dos H y el soporte por los agujeros superiores. Inserta dos arandelas plásticas en cada bisagra.</p>
+            <ul id="piezas"><li>2 estructuras en H</li><li>1 soporte</li><li>4 arandelas plásticas</li></ul>
+          </div>
+          <div class="navegacion">
+            <button id="anterior" type="button" disabled>← Anterior</button>
+            <button id="siguiente" type="button">Siguiente →</button>
+          </div>
+          <p class="manual">Sigue estos pasos junto con el manual de ensamble que recibiste con el aviso.</p>
+        </div>
+      </section>
+    </div>
+    <noscript>Activa JavaScript para ver la animación y recorrer los cinco pasos.</noscript>
+  </main>
+</body>
+</html>

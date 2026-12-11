@@ -2,6 +2,9 @@
   "plegable": {
     "informacion": {"tamano": "piso-grande", "caras": 2},
     "nombre": "Plegable Grande",
+    "manual": {
+      "modulo": "/mundo/ensamble/plegable.js"
+    },
     "valor": 780000,
     "notaValor": "Valor por unidad. No incluye el arte.",
     "descripcion": "Aviso de piso en A, todo en lámina galvanizada o inoxidable cortada a láser y doblada, sin soldadura. Se pliega para guardarlo y la lámina del arte cuelga de dos ganchos.",

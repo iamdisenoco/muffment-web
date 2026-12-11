@@ -100,7 +100,19 @@ licencias += '\n' + (meshopt / 'LICENSE.md').read_text(encoding='utf-8')
 estudio = aqui / 'estudio.hdr'
 if estudio.stat().st_size > LIMITE_HDR:
     raise SystemExit(f'El HDRI de estudio supera {LIMITE_HDR:,} bytes.')
+def plantilla_manual(codigo, manual):
+    pagina = (web / 'public' / manual['modulo'].lstrip('/')).with_suffix('.html')
+    html_manual = pagina.read_text(encoding='utf-8')
+    guia, = re.findall(r'(<div class="guia">.*?</section>\s*</div>)\s*<noscript>', html_manual, re.S)
+    guia = re.sub(r'^ *<canvas id="modelo"[^>]*></canvas>\n', '', guia, flags=re.M)
+    return f'<template id="manual-{codigo}">\n{guia}\n</template>'
+
+
 incrustaciones = {
+    '<!-- GUIAS_ENSAMBLE -->': '\n'.join(
+        plantilla_manual(codigo, producto['manual'])
+        for codigo, producto in prod.items() if 'manual' in producto
+    ),
     '/*ESTUDIO_HDR*/': en_base64(estudio),
     '<!-- MODELOS -->': modelos_html,
     '/*PRODUCTOS*/{}': json.dumps(prod, ensure_ascii=False),

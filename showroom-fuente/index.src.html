@@ -164,15 +164,17 @@ summary{cursor:pointer;font-weight:700}
 .info-desplegable>div{min-height:0;overflow:hidden}
 .info-tablero>.info-desplegar{font-size:14px;font-weight:800;padding-block:8px}
 .info-tablero+.info-tablero{border-top:1px solid #24254b24}
-#ver-especificaciones{min-height:36px;margin:7px 0 4px;padding:4px 11px;border:1px solid #3236b759;border-radius:99px;background:transparent;color:var(--azul);font-size:12px;font-weight:800;touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){.info-desplegar::after,.info-desplegable{transition:none}}
-.ficha-desplegable{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 0;background:transparent;color:#484950;font-size:13px;font-weight:750}
-.ficha-desplegable::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-#especificaciones{margin:5px 0 10px;padding:0}
-#especificaciones[open]>summary::after{margin:4px 3px 0;transform:rotate(225deg)}
-#especificaciones>summary{list-style:none}
-#especificaciones>summary::-webkit-details-marker{display:none}
-#especificaciones>p{font-size:13px}
+.ficha-pestanas{display:flex;gap:6px;margin:8px 0 12px}
+.ficha-pestanas button{flex:auto;min-height:44px;padding:4px 8px;border:1px solid var(--azul);border-radius:99px;background:#fff;color:var(--azul);font-size:13px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.ficha-pestanas button[aria-selected="true"]{background:var(--azul);color:#fff}
+.ficha-pestanas button:active{transform:scale(.97)}
+.ficha-pestanas button:focus-visible{outline-offset:1px}
+.ficha [role="tabpanel"]{font-size:13px}
+.ficha [role="tabpanel"]:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+#f-desc,#f-herramientas,#f-manual-incluido{margin:0 0 10px}
+#f-herramientas strong{display:block;margin-bottom:3px}
+#abrir-manual-ficha{min-height:44px;margin-bottom:10px;border-color:var(--azul);background:#fff;color:var(--azul);font-weight:800}
 #informacion-opciones{border-top:1px solid #24254b24}
 .info-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:9px 0;border-bottom:1px solid #24254b24}
 .info-rotulo{display:flex;align-items:center;gap:2px;min-height:32px}
@@ -237,7 +239,7 @@ summary{cursor:pointer;font-weight:700}
  .ficha{display:grid;grid-template-rows:auto minmax(0,0fr);overflow:hidden;padding:8px 12px max(8px,env(safe-area-inset-bottom))}
  .ficha[data-expandida="false"],.ficha[data-vista-arte="true"][data-expandida="false"]{max-height:min(66dvh,560px)}
  .ficha[data-expandida="false"][data-configurando-tablero="true"]{max-height:min(58dvh,530px)}
- .ficha[data-expandida="true"]{grid-template-rows:auto minmax(0,1fr)}
+ .ficha[data-expandida="true"]{height:min(66dvh,560px);grid-template-rows:auto minmax(0,1fr)}
  .ficha-barra{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;touch-action:none}
  .ficha-cabecera{display:contents}
  .ficha-identidad{display:block;grid-area:1/1}
@@ -245,7 +247,7 @@ summary{cursor:pointer;font-weight:700}
  .ficha .valor{font-size:14px}
  .ficha .anadir{grid-area:1/2;margin:0;padding:8px 11px;font-size:13px}
  .ficha .asa{grid-area:2/1/auto/-1;display:flex;justify-content:center;min-height:44px;border-radius:12px;background:#efeffa;color:var(--azul);font-size:13px;font-weight:800}
- .asa::before,.ficha #ver-especificaciones{display:none}
+ .asa::before{display:none}
  .asa-texto{display:inline}
  .ficha[data-expandida="false"] .asa-texto-abierta,.ficha[data-expandida="true"] .asa-texto-plegada{display:none}
  .ficha .nota{grid-column:1/-1;margin:0}
@@ -276,10 +278,74 @@ summary{cursor:pointer;font-weight:700}
  .aviso-carrito{position:fixed;bottom:14px;right:var(--margen-escena)}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:0s!important}}
+#abrir-manual,#salir-manual{min-height:44px;border-color:#3236b759;background:white;color:var(--azul);font-weight:800}
+#abrir-manual{grid-column:2 / -1;justify-self:end}
+#visor-catalogo[data-manual]{
+ --borde-manual:#dedcd7;--inicio-visor:0px;--alto-mandos:140px;--franja-manual:64px;
+ position:fixed;inset:var(--inicio-visor) 0 0;overflow:auto;overscroll-behavior:contain;
+ background:#f5f5f5;
+}
+body[data-detalle="true"] #visor-catalogo[data-manual] #escena{
+ position:relative;inset:auto;width:100%;margin-top:var(--franja-manual);height:max(220px,calc(100dvh - var(--inicio-visor) - var(--franja-manual) - var(--alto-mandos) - 44px));
+ background:radial-gradient(ellipse at 50% 35%,#fffdf8,#e9e6de);
+}
+#visor-catalogo[data-manual] #escena:focus-visible{outline-offset:-4px}
+.ensamble-listo{position:absolute;inset:auto 12px 16px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:10px;background:#fff;color:#3236b7;text-align:center;font:800 15px/1.35 Manrope,system-ui,sans-serif;pointer-events:none;z-index:1}
+.ensamble-listo:empty{margin:0;padding:0;background:transparent}
+#visor-catalogo[data-manual] .ensamble-listo{inset:max(16px,env(safe-area-inset-top)) 12px auto;top:calc(var(--franja-manual) + 10px)}
+body[data-manual] :is(#detalle-panel,#carrito-boton,#pasos,#posicion-aviso,#miniaturas-aviso,#arte-preview,#flechas-aviso){display:none}
+#salir-manual{position:absolute;top:max(12px,env(safe-area-inset-top));left:var(--margen);z-index:2}
+#manual-ensamble #estado{position:absolute;inset:calc((100dvh - var(--inicio-visor) - var(--alto-mandos) - 44px) / 2) 8px auto;margin:0;text-align:center;pointer-events:none}
+#manual-ensamble :is(#gesto,.solo-lector){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#manual-ensamble .mandos{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(3,44px);
+ gap:4px 8px;padding:0 var(--margen);margin:auto;max-width:1000px;
+}
+#manual-ensamble .reproductor{grid-column:1 / -1;display:grid;grid-template-columns:88px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#manual-ensamble #progreso{width:100%;min-height:44px;margin:0;accent-color:var(--azul);touch-action:none}
+#manual-ensamble button:active,#abrir-manual:active{transform:scale(.97)}
+#manual-ensamble .mandos :is(button,select){min-height:44px;padding:0 6px;border:1px solid var(--borde-manual);border-radius:10px;background:white;font-size:13px;font-weight:800}
+#manual-ensamble .mandos select{color:var(--azul);font-family:inherit}
+#manual-ensamble .mandos :is(button,select):disabled{color:var(--gris);background:#eeede8;cursor:default}
+#manual-ensamble nav{display:block;width:100%;margin:0;padding:0}
+#manual-ensamble .pasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+#manual-ensamble .pasos button{width:100%;font-size:15px}
+#manual-ensamble .navegacion{display:grid;grid-template-columns:86px 116px;gap:4px}
+#manual-ensamble button[aria-current="step"],#manual-ensamble #siguiente{background:var(--azul);color:white;border-color:var(--azul)}
+#manual-ensamble .paso-breve{grid-column:1 / -1;display:flex;align-items:center;gap:8px}
+#manual-ensamble #contador{flex:none;margin:0;color:var(--azul);font-size:12px;font-weight:800}
+#manual-ensamble #titulo{margin:0;font:800 15px/1.15 Manrope,system-ui,sans-serif}
+#manual-ensamble .manual-info{max-width:1000px;margin:auto;padding:0 var(--margen)}
+#manual-ensamble summary{min-height:44px;align-content:center;font-size:13px;font-weight:800;cursor:pointer;color:var(--azul)}
+#manual-ensamble .contenido-paso{padding-bottom:12px}
+#manual-ensamble #piezas{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:0}
+#manual-ensamble #piezas li{padding:3px 7px;border-radius:99px;background:white;font-size:13px}
+@media(max-width:899px){
+ .detalle-controls:has(#abrir-manual:not([hidden])){grid-template-columns:auto minmax(0,1fr);gap:8px;padding-right:80px}
+ #abrir-manual{justify-self:center;line-height:1.15}
+ #manual-ensamble nav{grid-column:1 / -1}
+ #manual-ensamble .paso-breve{grid-row:3;grid-column:1}
+ #manual-ensamble .navegacion{grid-row:3;grid-column:2}
+ #manual-ensamble #contador{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:359px){
+ #manual-ensamble .navegacion{grid-template-columns:68px 94px}
+ #manual-ensamble #titulo{font-size:14px}
+}
+@media(min-width:900px){
+ #visor-catalogo[data-manual]{--inicio-visor:66px;--alto-mandos:88px}
+ #manual-ensamble .mandos{grid-template-columns:minmax(200px,1fr) minmax(220px,1fr) auto;grid-template-rows:repeat(2,44px);row-gap:0}
+ #manual-ensamble .reproductor{grid-column:auto}
+}
 </style>
 </head>
 <body>
-<canvas id="escena" tabindex="0" aria-label="Showroom 3D de avisos MUFFMENT"></canvas>
+<div id="visor-catalogo">
+  <canvas id="escena" tabindex="0" aria-label="Showroom 3D de avisos MUFFMENT"></canvas>
+  <div id="manual-ensamble" hidden>
+    <button id="salir-manual" class="control" type="button">Salir del manual de ensamble</button>
+  </div>
+</div>
 <header id="cabecera">
   <img class="marca" alt="MUFFMENT" src="data:image/svg+xml;base64,/*MARCA_MUFFMENT*/">
   <nav id="filtros" class="vidrio" aria-label="Tipos de aviso"></nav>
@@ -325,6 +391,7 @@ summary{cursor:pointer;font-weight:700}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
     <span>Volver</span>
   </button>
+  <button id="abrir-manual" class="control" type="button" aria-controls="manual-ensamble" hidden>Manual de ensamble</button>
 </div>
 <aside class="ficha vidrio" id="ficha" aria-labelledby="f-nombre">
  <div class="ficha-barra" id="ficha-barra">
@@ -337,49 +404,59 @@ summary{cursor:pointer;font-weight:700}
     <h1 id="f-nombre"></h1>
     <p class="valor" id="f-valor" aria-live="polite"></p>
    </div>
-   <button id="ver-especificaciones" type="button" aria-controls="especificaciones">Ver medidas y materiales</button>
    <p class="nota" id="f-nota"></p>
   </div>
   <button class="anadir" id="anadir-carrito" type="button">Añadir al carrito</button>
  </div>
  <div class="ficha-opciones" id="ficha-opciones">
-  <div id="arte-color"></div>
-  <section class="paso-color" aria-labelledby="paso-color">
-    <h2 class="paso-titulo" id="paso-color">
-      <span class="paso-etiquetas"><span class="paso-numero">Paso 1</span></span>
-      Elige el color
-    </h2>
-    <div class="rueda">
-      <strong id="color-nombre" aria-live="polite"></strong>
-      <div class="rueda-carril" id="rueda-carril" role="group" aria-label="Color del aviso">
-        <div class="rueda-colores" id="rueda-colores"></div>
-      </div>
-    </div>
-  </section>
-  <section class="paso-informacion" aria-labelledby="informacion-titulo">
-    <h2 class="paso-titulo" id="informacion-titulo">
-      <button class="info-desplegar" id="informacion-boton" type="button" aria-expanded="false" aria-controls="informacion-contenido">
-        <span>
-          <span class="paso-etiquetas"><span class="paso-numero" id="paso-numero-info">Paso 2</span><span class="paso-opcional">*opcional</span></span>
-          Elige cómo quieres poner la información en tu aviso
-          <span class="info-total-cerrado" id="informacion-total-cerrado" hidden></span>
-        </span>
-      </button>
-    </h2>
-    <div class="info-desplegable" id="informacion-contenido" inert>
-      <div>
-        <div id="informacion-opciones"></div>
-        <div class="info-nota" id="informacion-resumen" aria-live="polite" hidden></div>
-      </div>
-    </div>
-  </section>
-  <details id="especificaciones">
-    <summary class="ficha-desplegable">Ver materiales y medidas</summary>
+  <div class="ficha-pestanas" id="ficha-pestanas" role="tablist" aria-label="Información del producto">
+    <button id="tab-detalles" type="button" role="tab" aria-selected="true" aria-controls="panel-detalles">Detalles</button>
+    <button id="tab-materiales" type="button" role="tab" aria-selected="false" aria-controls="panel-materiales" tabindex="-1">Materiales y medidas</button>
+    <button id="tab-manuales" type="button" role="tab" aria-selected="false" aria-controls="panel-manuales" tabindex="-1">Manuales</button>
+  </div>
+  <div id="panel-detalles" role="tabpanel" aria-labelledby="tab-detalles" tabindex="0">
     <p id="f-desc"></p>
-    <h2>Medidas</h2><dl id="f-medidas"></dl>
-    <h2>Materiales</h2><dl id="f-materiales"></dl>
+    <div id="arte-color"></div>
+    <section class="paso-color" aria-labelledby="paso-color">
+      <h2 class="paso-titulo" id="paso-color">
+        <span class="paso-etiquetas"><span class="paso-numero">Paso 1</span></span>
+        Elige el color
+      </h2>
+      <div class="rueda">
+        <strong id="color-nombre" aria-live="polite"></strong>
+        <div class="rueda-carril" id="rueda-carril" role="group" aria-label="Color del aviso">
+          <div class="rueda-colores" id="rueda-colores"></div>
+        </div>
+      </div>
+    </section>
+    <section class="paso-informacion" aria-labelledby="informacion-titulo">
+      <h2 class="paso-titulo" id="informacion-titulo">
+        <button class="info-desplegar" id="informacion-boton" type="button" aria-expanded="false" aria-controls="informacion-contenido">
+          <span>
+            <span class="paso-etiquetas"><span class="paso-numero" id="paso-numero-info">Paso 2</span><span class="paso-opcional">*opcional</span></span>
+            Elige cómo quieres poner la información en tu aviso
+            <span class="info-total-cerrado" id="informacion-total-cerrado" hidden></span>
+          </span>
+        </button>
+      </h2>
+      <div class="info-desplegable" id="informacion-contenido" inert>
+        <div>
+          <div id="informacion-opciones"></div>
+          <div class="info-nota" id="informacion-resumen" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </section>
     <h2>Opciones de arte</h2><ul id="f-arte"></ul>
-  </details>
+  </div>
+  <div id="panel-materiales" role="tabpanel" aria-labelledby="tab-materiales" tabindex="0" hidden>
+    <h2>Materiales</h2><dl id="f-materiales"></dl>
+    <h2>Medidas</h2><dl id="f-medidas"></dl>
+  </div>
+  <div id="panel-manuales" role="tabpanel" aria-labelledby="tab-manuales" tabindex="0" hidden>
+    <button id="abrir-manual-ficha" class="control" type="button" aria-controls="manual-ensamble" hidden>Manual de ensamble</button>
+    <p id="f-herramientas" hidden></p>
+    <p id="f-manual-incluido">El manual de ensamble va con el producto.</p>
+  </div>
  </div>
 </aside>
 </div>
@@ -389,6 +466,7 @@ summary{cursor:pointer;font-weight:700}
   <div id="arte-color-movil" hidden></div>
 </div>
 <div class="carga" id="carga" role="status">Cargando el showroom…</div>
+<!-- GUIAS_ENSAMBLE -->
 <!-- MODELOS -->
 <!-- SCRIPTS -->
 <script>
@@ -488,10 +566,13 @@ for (const [tipo] of TIPOS.slice(1)) {
   paradaEscritorio += 0.2;
 }
 const canvas = $('escena');
+const visorCatalogo = $('visor-catalogo');
+const panelManual = $('manual-ensamble');
+let manualActivo;
 let marcoPendiente = 0;
 let escenaLista = false;
 function solicitarCuadro() {
-  if (!escenaLista || marcoPendiente) return;
+  if (!escenaLista || marcoPendiente || manualActivo) return;
   marcoPendiente = requestAnimationFrame(cuadro);
 }
 function invalidarEscena() {
@@ -2281,6 +2362,7 @@ function gestoDeCamara() {
   }, 100);
 }
 function medir() {
+  if (manualActivo) return;
   const cambiaModo = modoEscritorio !== escritorio.matches;
   const seleccionado = cambiaModo ? movimientoFila?.destino ?? avisoCentral : null;
   if (cambiaModo) {
@@ -2346,7 +2428,8 @@ function elegirColor(indice, sonido = false) {
 function filas(id, datos) {
   const lista = $(id);
   lista.replaceChildren();
-  for (const [k, v] of datos) {
+  lista.previousElementSibling.hidden = !datos?.length;
+  for (const [k, v] of datos ?? []) {
     const dt = document.createElement('dt');
     const dd = document.createElement('dd');
     dt.textContent = k;
@@ -2421,7 +2504,12 @@ function mostrarFicha(aviso) {
   cambiarAlturaFicha(false, false);
   dibujarInformacion();
   abrirPasoInformacion(seleccionesInformacion().some(([, seleccion]) => Object.values(seleccion.informacion).some(Boolean)));
-  especificaciones.open = false;
+  seleccionarPestana(pestanasFicha[0]);
+  $('abrir-manual').hidden = $('abrir-manual-ficha').hidden = !producto.manual;
+  $('f-manual-incluido').hidden = Boolean(producto.manual);
+  const herramientas = $(`manual-${aviso.id}`)?.content.querySelector('.herramientas');
+  $('f-herramientas').replaceChildren(...(herramientas?.cloneNode(true).childNodes ?? []));
+  $('f-herramientas').hidden = !herramientas;
   $('f-nombre').textContent = producto.nombre;
   $('ficha').dataset.codigo = aviso.id;
   const conPintura = aviso.modelo.children.some(malla => malla.material === aviso.pintura);
@@ -2483,16 +2571,132 @@ const asa = $('asa');
 const cabeceraFicha = $('ficha-cabecera');
 const barraFicha = $('ficha-barra');
 const opcionesFicha = $('ficha-opciones');
-const especificaciones = $('especificaciones');
-$('ver-especificaciones').onclick = () => {
-  especificaciones.open = true;
-  if (fichaCompacta.matches) cambiarAlturaFicha(true);
-  especificaciones.querySelector('summary').focus({ preventScroll: true });
-  especificaciones.scrollIntoView({ block: 'start', behavior: reducida.matches ? 'instant' : 'smooth' });
+const listaPestanas = $('ficha-pestanas');
+const pestanasFicha = [...listaPestanas.querySelectorAll('[role="tab"]')];
+
+function seleccionarPestana(seleccionada) {
+  for (const pestana of pestanasFicha) {
+    const activa = pestana === seleccionada;
+    pestana.setAttribute('aria-selected', activa);
+    pestana.tabIndex = activa ? 0 : -1;
+    $(pestana.getAttribute('aria-controls')).hidden = !activa;
+  }
+}
+
+listaPestanas.addEventListener('click', evento => {
+  const pestana = evento.target.closest('[role="tab"]');
+  if (pestana) seleccionarPestana(pestana);
+});
+
+listaPestanas.addEventListener('keydown', evento => {
+  const indice = pestanasFicha.indexOf(evento.target);
+  if (indice < 0) return;
+  const total = pestanasFicha.length;
+  let siguiente;
+  switch (evento.key) {
+    case 'ArrowRight': siguiente = (indice + 1) % total; break;
+    case 'ArrowLeft': siguiente = (indice + total - 1) % total; break;
+    case 'Home': siguiente = 0; break;
+    case 'End': siguiente = total - 1; break;
+    default: return;
+  }
+  evento.preventDefault();
+  seleccionarPestana(pestanasFicha[siguiente]);
+  pestanasFicha[siguiente].focus({ preventScroll: true });
+});
+const manualesPreparados = new Map();
+
+function prepararGuiaManual(id) {
+  const guia = $(`manual-${id}`).content.firstElementChild.cloneNode(true);
+  const mandos = document.createElement('div');
+  mandos.className = 'mandos';
+  const pasoBreve = document.createElement('div');
+  pasoBreve.className = 'paso-breve';
+  pasoBreve.setAttribute('aria-live', 'polite');
+  pasoBreve.append(guia.querySelector('#contador'), guia.querySelector('#titulo'));
+  mandos.append(guia.querySelector('.reproductor'), guia.querySelector('nav'), guia.querySelector('.navegacion'), pasoBreve);
+
+  const info = document.createElement('details');
+  info.className = 'manual-info';
+  const resumen = document.createElement('summary');
+  resumen.textContent = 'Instrucciones, piezas y herramientas';
+  const contenido = guia.querySelector('.contenido-paso');
+  info.append(resumen, contenido);
+
+  guia.replaceChildren(guia.querySelector('#estado'), guia.querySelector('#gesto'), mandos, info);
+  return { guia, info };
+}
+
+async function mostrarManual(id, disparador = $('abrir-manual')) {
+  const producto = PRODUCTOS[id];
+  let manual = manualesPreparados.get(id);
+  if (!manual) {
+    manual = prepararGuiaManual(id);
+    manualesPreparados.set(id, manual);
+  }
+  cancelarGestosEscena();
+  tomarControlDetalle();
+  const sesion = { manual, disparador };
+  manualActivo = sesion;
+  manual.info.open = false;
+  panelManual.append(manual.guia);
+  panelManual.hidden = false;
+  visorCatalogo.dataset.manual = document.body.dataset.manual = '';
+  visorCatalogo.scrollTop = 0;
+  canvas.setAttribute('aria-describedby', 'gesto');
+  canvas.setAttribute('aria-label', `Vista 3D del ensamble de ${producto.nombre}`);
+  $('salir-manual').focus({ preventScroll: true });
+  renderer.clear();
+  try {
+    const modulo = await import(producto.manual.modulo);
+    if (manualActivo !== sesion) return;
+    manual.ensamble ??= modulo.prepararEnsamble(manual.guia, canvas, renderer, [$('salir-manual')]);
+    manual.ensamble.abrir();
+  } catch (error) {
+    if (manualActivo !== sesion) return;
+    console.error(error);
+    manual.guia.querySelector('#estado').textContent = 'No se pudo abrir el modelo 3D.';
+  }
+}
+
+$('abrir-manual').onclick = $('abrir-manual-ficha').onclick = evento => {
+  const id = detalle?.aviso.id;
+  if (!PRODUCTOS[id]?.manual || manualActivo) return;
+  if (history.state?.manualEnsamble !== id) history.pushState({ ...history.state, manualEnsamble: id }, '');
+  mostrarManual(id, evento.currentTarget);
 };
-especificaciones.addEventListener('toggle', () => {
-  if (!especificaciones.open) return;
-  if (fichaCompacta.matches) cambiarAlturaFicha(true);
+
+let saliendoManual = false;
+function salirManual() {
+  if (!manualActivo || saliendoManual) return;
+  saliendoManual = true;
+  history.back();
+}
+
+$('salir-manual').onclick = salirManual;
+addEventListener('keydown', evento => {
+  if (evento.key !== 'Escape' || !manualActivo) return;
+  evento.preventDefault();
+  salirManual();
+});
+addEventListener('popstate', () => {
+  saliendoManual = false;
+  const id = detalle?.aviso.id;
+  if (id && history.state?.manualEnsamble === id && PRODUCTOS[id].manual) {
+    if (!manualActivo) mostrarManual(id);
+  } else if (manualActivo) {
+    const { manual, disparador } = manualActivo;
+    manual.ensamble?.cerrar();
+    manual.guia.remove();
+    manualActivo = undefined;
+    panelManual.hidden = true;
+    delete visorCatalogo.dataset.manual;
+    delete document.body.dataset.manual;
+    canvas.removeAttribute('aria-describedby');
+    canvas.setAttribute('aria-label', 'Showroom 3D de avisos MUFFMENT');
+    medir();
+    disparador.focus({ preventScroll: true });
+  }
 });
 function cambiarAlturaFicha(expandida, animar = true) {
   const cambiaAltura = ficha.dataset.expandida !== String(expandida);
@@ -4440,7 +4644,7 @@ function tomarControlDetalle() {
   }
 }
 function iniciarGestoEscena(e, aviso = null) {
-  if (e.button !== 0) return;
+  if (manualActivo || e.button !== 0) return;
   // Un toque primario nuevo también recupera la fila si el webview perdió el fin del anterior.
   if (e.isPrimary && punteros.size) cancelarGestosEscena();
   tomarControlDetalle();
@@ -4569,7 +4773,7 @@ let distanciaRueda = 0;
 let ultimoGiroRueda = 0;
 function girarRuedaEscena(e) {
   e.preventDefault();
-  if (!avisoCentral || punteros.size) return;
+  if (manualActivo || !avisoCentral || punteros.size) return;
   const unidad = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
   const horizontal = e.deltaX || (e.shiftKey ? e.deltaY : 0);
   if (detalle && !horizontal) {
@@ -4588,7 +4792,7 @@ function girarRuedaEscena(e) {
 canvas.addEventListener('wheel', girarRuedaEscena, { passive: false });
 pines.addEventListener('wheel', girarRuedaEscena, { passive: false });
 document.addEventListener('keydown', e => {
-  if (carritoPanel.open || e.defaultPrevented) return;
+  if (manualActivo || carritoPanel.open || e.defaultPrevented) return;
   if (e.key === 'Escape' && e.target.closest('.info-ayuda[aria-expanded="true"]')) {
     e.target.setAttribute('aria-expanded', 'false');
     return;
@@ -4690,6 +4894,7 @@ function dibujarEscena(camara) {
 const suave = k => k * k * (3 - 2 * k);
 function cuadro(t) {
   marcoPendiente = 0;
+  if (manualActivo) return;
   dibujandoCuadro = true;
   try {
     moverLamina(t);
