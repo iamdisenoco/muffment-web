@@ -312,8 +312,10 @@ body #manual-ensamble #escena{position:absolute;inset:0;width:100%;height:100%;t
 .manual-herramientas{margin:0;padding:0 2px;font-size:13px}
 @media(max-width:730px){
  #manual-ensamble{width:calc(100% - 8px);height:calc(100dvh - 8px);padding:8px;border-radius:18px}
- #manual-ensamble .guia{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto;gap:8px}
- #manual-ensamble .instrucciones{font-size:13px;padding:8px;max-height:32dvh}
+ #manual-ensamble .guia{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 32dvh;gap:8px}
+ #manual-ensamble .instrucciones{display:flex;flex-direction:column;font-size:13px;padding:8px;overflow:hidden}
+ #manual-ensamble .instrucciones nav{flex:none}
+ #manual-ensamble .contenido-paso{min-height:0;overflow:auto}
  #manual-ensamble .pasos{margin-bottom:6px}
  #manual-ensamble .navegacion{display:none}
  #manual-ensamble #manual-producto{font-size:20px;text-align:right}

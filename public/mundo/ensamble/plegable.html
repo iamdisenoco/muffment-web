@@ -44,17 +44,19 @@
             <li><button type="button" data-paso="4" aria-label="Paso 5. Cuelga el tablero">5</button></li>
           </ol>
         </nav>
-        <div class="detalle" aria-live="polite" aria-atomic="true">
-          <p id="contador">Paso 1 de 5</p>
-          <h2 id="titulo">Alinea las bisagras</h2>
-          <p id="indicacion">Alinea las dos H y el soporte por los agujeros superiores. Inserta dos arandelas plásticas en cada bisagra.</p>
-          <ul id="piezas"><li>2 estructuras en H</li><li>1 soporte</li><li>4 arandelas plásticas</li></ul>
+        <div class="contenido-paso">
+          <div class="detalle" aria-live="polite" aria-atomic="true">
+            <p id="contador">Paso 1 de 5</p>
+            <h2 id="titulo">Alinea las bisagras</h2>
+            <p id="indicacion">Alinea las dos H y el soporte por los agujeros superiores. Inserta dos arandelas plásticas en cada bisagra.</p>
+            <ul id="piezas"><li>2 estructuras en H</li><li>1 soporte</li><li>4 arandelas plásticas</li></ul>
+          </div>
+          <div class="navegacion">
+            <button id="anterior" type="button" disabled>← Anterior</button>
+            <button id="siguiente" type="button">Siguiente →</button>
+          </div>
+          <p class="manual">Sigue estos pasos junto con el manual de ensamble que recibiste con el aviso.</p>
         </div>
-        <div class="navegacion">
-          <button id="anterior" type="button" disabled>← Anterior</button>
-          <button id="siguiente" type="button">Siguiente →</button>
-        </div>
-        <p class="manual">Sigue estos pasos junto con el manual de ensamble que recibiste con el aviso.</p>
       </section>
     </div>
     <noscript>Activa JavaScript para ver la animación y recorrer los cinco pasos.</noscript>
