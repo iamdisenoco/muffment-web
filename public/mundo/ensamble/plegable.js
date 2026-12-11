@@ -41,7 +41,7 @@ export function prepararEnsamble(raiz, canvas, renderer) {
   let paso = 0;
   let tiempo = 0;
   let jugando = false;
-  let arranque = 0;
+  let arranque;
   let fotograma = 0;
   let visor;
   let activo = false;
@@ -78,7 +78,7 @@ export function prepararEnsamble(raiz, canvas, renderer) {
     jugando = activar;
     cancelAnimationFrame(fotograma);
     if (activar) {
-      arranque = performance.now() - tiempo * pasos[paso].duracion;
+      arranque = undefined;
       fotograma = requestAnimationFrame(avanzar);
     }
     reproducir.textContent = jugando ? 'Pausar' : tiempo === 1 ? 'Repetir' : 'Reproducir';
@@ -86,7 +86,10 @@ export function prepararEnsamble(raiz, canvas, renderer) {
   }
 
   function avanzar(ahora) {
-    tiempo = Math.min(1, (ahora - arranque) / pasos[paso].duracion);
+    const { duracion } = pasos[paso];
+    // Usa el mismo reloj desde el primer fotograma, también al reanudar.
+    arranque ??= ahora - tiempo * duracion;
+    tiempo = Math.max(0, Math.min(1, (ahora - arranque) / duracion));
     if (tiempo === 1) reproducirPaso(false);
     else {
       mostrar();
@@ -218,7 +221,7 @@ export function prepararEnsamble(raiz, canvas, renderer) {
     const orbita = new T.Spherical();
     const orientacionInversa = new T.Quaternion();
     const esquina = v();
-    const margen = 0.9;
+    const origen = v();
     let giro = 0;
     let elevacion = 0;
     let puntero;
@@ -303,32 +306,15 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       }
     }
 
-    // Las cajas locales se calculan una vez. Para cada paso se unen las
-    // cajas de las piezas visibles a lo largo de todo su recorrido.
-    const cajasPiezas = Object.values(objetos).map(pieza => [pieza, new T.Box3().setFromObject(pieza)]);
-    const cajaTransformada = new T.Box3();
-    const encuadres = pasos.map((_, indice) => {
-      const cajaPaso = new T.Box3();
-      const muestras = 1000;
-      for (let muestra = 0; muestra <= muestras; muestra++) {
-        posar(indice, muestra / muestras);
-        ensamble.updateMatrixWorld();
-        for (const [pieza, cajaLocal] of cajasPiezas) {
-          if (pieza.visible) cajaPaso.union(cajaTransformada.copy(cajaLocal).applyMatrix4(pieza.matrixWorld));
-        }
-      }
-      // Holgura para el movimiento entre muestras.
-      cajaPaso.expandByScalar(0.01);
-      const centro = cajaPaso.getCenter(v());
-      const esquinas = [cajaPaso.min.x, cajaPaso.max.x].flatMap(x =>
-        [cajaPaso.min.y, cajaPaso.max.y].flatMap(y =>
-          [cajaPaso.min.z, cajaPaso.max.z].map(z => v(x, y, z).sub(centro))));
-      return { centro, esquinas };
+    const esquinasPiezas = Object.values(objetos).map(pieza => {
+      const { min, max } = new T.Box3().setFromObject(pieza);
+      const esquinas = [min.x, max.x].flatMap(x =>
+        [min.y, max.y].flatMap(y => [min.z, max.z].map(z => v(x, y, z))));
+      return { pieza, esquinas };
     });
 
     function dibujar(indice, t) {
       posar(indice, t);
-      const { centro, esquinas } = encuadres[indice];
       let azimut = -0.54;
       let altura = 0.30;
       if (indice <= 1) {
@@ -345,24 +331,37 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       }
 
       orbita.set(1, T.MathUtils.clamp(Math.PI / 2 - altura - elevacion, 0.34, 1.83), azimut + giro);
-      camara.position.setFromSpherical(orbita).add(centro);
-      camara.lookAt(centro);
+      camara.position.setFromSpherical(orbita);
+      camara.lookAt(origen);
       orientacionInversa.copy(camara.quaternion).invert();
+      ensamble.updateMatrixWorld();
 
-      // Ajusta las ocho esquinas al campo visual con un 5 % libre por borde.
-      const limiteY = Math.tan(T.MathUtils.degToRad(camara.fov / 2)) * margen;
-      const limiteX = limiteY * camara.aspect;
-      let distancia = 0;
-      for (const punto of esquinas) {
-        esquina.copy(punto).applyQuaternion(orientacionInversa);
-        distancia = Math.max(distancia, esquina.z + Math.max(
-          Math.abs(esquina.x) / limiteX,
-          Math.abs(esquina.y) / limiteY,
-          camara.near,
-        ));
+      // Ajusta las piezas visibles de la pose actual en el espacio de la cámara.
+      const pendiente = Math.tan(T.MathUtils.degToRad(camara.fov / 2));
+      const limiteX = pendiente * camara.aspect * 0.90;
+      const limiteY = pendiente * 0.84;
+      let izquierda = -Infinity;
+      let derecha = -Infinity;
+      let abajo = -Infinity;
+      let arriba = -Infinity;
+      let cerca = -Infinity;
+      for (const { pieza, esquinas } of esquinasPiezas) {
+        if (!pieza.visible) continue;
+        for (const punto of esquinas) {
+          esquina.copy(punto).applyMatrix4(pieza.matrixWorld).applyQuaternion(orientacionInversa);
+          izquierda = Math.max(izquierda, esquina.z - esquina.x / limiteX);
+          derecha = Math.max(derecha, esquina.z + esquina.x / limiteX);
+          abajo = Math.max(abajo, esquina.z - esquina.y / limiteY);
+          arriba = Math.max(arriba, esquina.z + esquina.y / limiteY);
+          cerca = Math.max(cerca, esquina.z + camara.near);
+        }
       }
-      orbita.radius = distancia;
-      camara.position.setFromSpherical(orbita).add(centro);
+
+      // Equilibra los límites opuestos con un desplazamiento lateral de la cámara.
+      camara.position.set(0, 0, 0);
+      camara.translateX((derecha - izquierda) * limiteX / 2);
+      camara.translateY((arriba - abajo) * limiteY / 2);
+      camara.translateZ(Math.max((izquierda + derecha) / 2, (abajo + arriba) / 2, cerca));
       renderer.render(escena, camara);
     }
 
