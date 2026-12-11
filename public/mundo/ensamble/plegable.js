@@ -212,8 +212,10 @@ async function crearVisor() {
   const ejeSeguro = v(0, 0.549962, 0.075014);
   const ejeX = v(1, 0, 0);
   const desplazamiento = v();
-  const objetivo = v();
   const orbita = new T.Spherical();
+  const orientacionInversa = new T.Quaternion();
+  const esquina = v();
+  const margen = 0.9;
   let giro = 0;
   let elevacion = 0;
   let puntero;
@@ -231,7 +233,7 @@ async function crearVisor() {
     pieza.position.copy(eje).sub(desplazamiento).add(v(x, y, z));
   }
 
-  function dibujar(indice, t) {
+  function posar(indice, t) {
     for (const objeto of Object.values(objetos)) objeto.visible = false;
 
     const alinear = indice === 0 ? tramo(t, 0.04, 0.34) : 1;
@@ -296,38 +298,68 @@ async function crearVisor() {
         eje: ejeTablero,
       });
     }
+  }
 
-    const vistaGeneral = v(0.348, 0.46, 0);
-    let distancia = 1.66;
+  // Las cajas locales se calculan una vez. Para cada paso se unen las
+  // cajas de las piezas visibles a lo largo de todo su recorrido.
+  const cajasPiezas = Object.values(objetos).map(pieza => [pieza, new T.Box3().setFromObject(pieza)]);
+  const cajaTransformada = new T.Box3();
+  const encuadres = pasos.map((_, indice) => {
+    const cajaPaso = new T.Box3();
+    const muestras = 1000;
+    for (let muestra = 0; muestra <= muestras; muestra++) {
+      posar(indice, muestra / muestras);
+      ensamble.updateMatrixWorld();
+      for (const [pieza, cajaLocal] of cajasPiezas) {
+        if (pieza.visible) cajaPaso.union(cajaTransformada.copy(cajaLocal).applyMatrix4(pieza.matrixWorld));
+      }
+    }
+    // Holgura para el movimiento entre muestras.
+    cajaPaso.expandByScalar(0.01);
+    const centro = cajaPaso.getCenter(v());
+    const esquinas = [cajaPaso.min.x, cajaPaso.max.x].flatMap(x =>
+      [cajaPaso.min.y, cajaPaso.max.y].flatMap(y =>
+        [cajaPaso.min.z, cajaPaso.max.z].map(z => v(x, y, z).sub(centro))));
+    return { centro, esquinas };
+  });
+
+  function dibujar(indice, t) {
+    posar(indice, t);
+    const { centro, esquinas } = encuadres[indice];
     let azimut = -0.54;
     let altura = 0.30;
-    objetivo.copy(vistaGeneral);
-
     if (indice <= 1) {
       const acercar = indice === 0 ? tramo(t, 0.26, 0.42) : 1;
       const otroLado = indice === 0 ? tramo(t, 0.61, 0.75) : tramo(t, 0.53, 0.67);
-      objetivo.lerp(v(T.MathUtils.lerp(0.018, 0.678, otroLado), 0.884, -0.01), acercar);
-      distancia = T.MathUtils.lerp(distancia, 0.37, acercar);
       azimut = T.MathUtils.lerp(azimut, T.MathUtils.lerp(-0.98, 0.98, otroLado), acercar);
       altura = T.MathUtils.lerp(altura, 0.31, acercar);
     } else if (indice < 4) {
       const acercar = indice === 2 ? tramo(t, 0.25, 0.44) : 1;
-      objetivo.lerp(v(0.007, 0.505, 0.002), acercar);
-      distancia = T.MathUtils.lerp(distancia, 0.52, acercar);
       azimut = T.MathUtils.lerp(azimut, -1.40, acercar);
       altura = T.MathUtils.lerp(altura, 0.20, acercar);
     } else {
       azimut = T.MathUtils.lerp(-2.26, -0.60, tramo(t, 0.52, 1));
-      distancia = 1.77;
     }
 
-    orbita.set(
-      distancia * Math.max(1, 0.94 / camara.aspect),
-      T.MathUtils.clamp(Math.PI / 2 - altura - elevacion, 0.34, 1.83),
-      azimut + giro,
-    );
-    camara.position.setFromSpherical(orbita).add(objetivo);
-    camara.lookAt(objetivo);
+    orbita.set(1, T.MathUtils.clamp(Math.PI / 2 - altura - elevacion, 0.34, 1.83), azimut + giro);
+    camara.position.setFromSpherical(orbita).add(centro);
+    camara.lookAt(centro);
+    orientacionInversa.copy(camara.quaternion).invert();
+
+    // Ajusta las ocho esquinas al campo visual con un 5 % libre por borde.
+    const limiteY = Math.tan(T.MathUtils.degToRad(camara.fov / 2)) * margen;
+    const limiteX = limiteY * camara.aspect;
+    let distancia = 0;
+    for (const punto of esquinas) {
+      esquina.copy(punto).applyQuaternion(orientacionInversa);
+      distancia = Math.max(distancia, esquina.z + Math.max(
+        Math.abs(esquina.x) / limiteX,
+        Math.abs(esquina.y) / limiteY,
+        camara.near,
+      ));
+    }
+    orbita.radius = distancia;
+    camara.position.setFromSpherical(orbita).add(centro);
     renderer.render(escena, camara);
   }
 
