@@ -11,18 +11,18 @@ Reflect.deleteProperty(productos, idSinPrecio);
 
 const color = "blanco-mate";
 
-test("Plegable Grande solo: $780.000", () => {
+test("Plegable Grande solo: $817.000", () => {
   const cotizacion = cotizarCarrito([{ id: "plegable", color, informacion: [], valor: 1 }]);
-  assert.equal(cotizacion.lineas[0].subtotal, 780000);
-  assert.equal(cotizacion.total, 780000);
+  assert.equal(cotizacion.lineas[0].subtotal, 817000);
+  assert.equal(cotizacion.total, 817000);
 });
 
-test("Plegable Grande con dos adhesivos: $900.000", () => {
+test("Plegable Grande con dos adhesivos: $937.000", () => {
   const { lineas, total } = cotizarCarrito([{
     id: "plegable", color, informacion: [{ formato: "adhesivo", cantidad: 2, unitario: 1 }],
   }]);
   assert.equal(lineas[0].informacion[0].unitario, 60000);
-  assert.equal(total, 900000);
+  assert.equal(total, 937000);
 });
 
 test("Menú Display con un paquete de letras negras: $970.000", () => {

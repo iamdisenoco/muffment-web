@@ -18,7 +18,8 @@ comprable, fabricable, Categoria, modelo, Estado STOCK, Stock, …). El valor co
 |---|---|---|
 | Nombre comercial | **«Piso PLEGABLE Grande»** (lista del bot). En la presentación al cliente ya publicada se usa **«Hablador de Piso Plegable»** | `reglas/ventas.md` §5.1, fila 5408 · `diseno/aviso-plegable-lamina/presentacion/plantilla.html` `<title>` y `<h1>` |
 | Regla de nombres | nunca el código; nombre por descripción comercial | `reglas/ventas.md` regla 12 |
-| Valor | **$780.000** | ventas.md §5.1 · `ov_detalle` id 2762 (OV20260116) y 2764 (OV20260117), producto `5408-6 AVISO PLEGABLE LAMINA`, VALOR U 780000 · la presentación muestra «$780K» |
+| Valor vigente | **$817.000** | Jon, 11-dic-2026 · tarea #1998 |
+| Valor anterior | $780.000 | ventas.md §5.1 · `ov_detalle` id 2762 (OV20260116) y 2764 (OV20260117), producto `5408-6 AVISO PLEGABLE LAMINA`, VALOR U 780000 · la presentación consultada mostraba «$780K» |
 | Valores históricos | $740.000 en OV20250030, OV20250043, OV20260106 (5408 tubo) | `ov_detalle` ids 2140, 2113, 2727 |
 | Ítem en el SIM | id **13719** `5408-6 AVISO PLEGABLE LAMINA`: «AVISO DE PISO PLEGABLE EN A (NUEVO, A LAMINA), PINTURA ELECTROSTATICA, COLOR SEGUN PEDIDO» | `public.items` id 13719 |
 | Medidas armado (abierto 30°) | **alto 92,8 × ancho 70,3 × fondo 49,7 cm** (928,2 × 702,6 × 496,8 mm). La página dice «93 × 70 cm» | `presentacion/LEEME.md` «Datos» y docstring de `presentacion/construir.py` (medido en `v2/STEP/conjunto.step`) |

@@ -17,7 +17,7 @@ test("Cada aviso va en su caja y declara el valor base del aviso", () => {
   const paquetes = armarPaquetes(lineas);
   assert.deepEqual(paquetes.map(({ amount, declaredValue, weight, dimensions }) =>
     ({ amount, declaredValue, weight, dimensions })), [
-    { amount: 1, declaredValue: 780000, weight: 18, dimensions: { length: 100, width: 75, height: 8 } },
+    { amount: 1, declaredValue: 817000, weight: 18, dimensions: { length: 100, width: 75, height: 8 } },
     { amount: 1, declaredValue: 110000, weight: 2, dimensions: { length: 50, width: 40, height: 5 } },
     { amount: 1, declaredValue: 110000, weight: 2, dimensions: { length: 50, width: 40, height: 5 } },
   ]);
