@@ -31,7 +31,7 @@ const pasos = [
   },
 ];
 
-export function prepararEnsamble(raiz, canvas, renderer) {
+export function prepararEnsamble(raiz, canvas, renderer, controlesFlotantes = []) {
   const $ = id => raiz.querySelector(`#${id}`);
   const progreso = $('progreso');
   const reproducir = $('reproducir');
@@ -313,6 +313,8 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       return { pieza, esquinas };
     });
 
+    let limiteSuperiorNDC = 0.84;
+
     function dibujar(indice, t) {
       posar(indice, t);
       let azimut = -0.54;
@@ -340,10 +342,12 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       const pendiente = Math.tan(T.MathUtils.degToRad(camara.fov / 2));
       const limiteX = pendiente * camara.aspect * 0.90;
       const limiteY = pendiente * 0.84;
+      const limiteSuperior = pendiente * limiteSuperiorNDC;
       let izquierda = -Infinity;
       let derecha = -Infinity;
       let abajo = -Infinity;
       let arriba = -Infinity;
+      let techo = -Infinity;
       let cerca = -Infinity;
       for (const { pieza, esquinas } of esquinasPiezas) {
         if (!pieza.visible) continue;
@@ -353,6 +357,7 @@ export function prepararEnsamble(raiz, canvas, renderer) {
           derecha = Math.max(derecha, esquina.z + esquina.x / limiteX);
           abajo = Math.max(abajo, esquina.z - esquina.y / limiteY);
           arriba = Math.max(arriba, esquina.z + esquina.y / limiteY);
+          techo = Math.max(techo, esquina.y + esquina.z * limiteSuperior);
           cerca = Math.max(cerca, esquina.z + camara.near);
         }
       }
@@ -360,8 +365,11 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       // Equilibra los límites opuestos con un desplazamiento lateral de la cámara.
       camara.position.set(0, 0, 0);
       camara.translateX((derecha - izquierda) * limiteX / 2);
-      camara.translateY((arriba - abajo) * limiteY / 2);
-      camara.translateZ(Math.max((izquierda + derecha) / 2, (abajo + arriba) / 2, cerca));
+      const distancia = Math.max((izquierda + derecha) / 2, (abajo + arriba) / 2, cerca,
+        (techo + abajo * limiteY) / (limiteSuperior + limiteY));
+      // Conserva el centro original mientras las piezas queden por debajo de los controles.
+      camara.translateY(Math.max((arriba - abajo) * limiteY / 2, techo - distancia * limiteSuperior));
+      camara.translateZ(distancia);
       renderer.render(escena, camara);
     }
 
@@ -369,13 +377,24 @@ export function prepararEnsamble(raiz, canvas, renderer) {
       if (!activo) return;
       const { clientWidth, clientHeight } = canvas;
       if (!clientWidth || !clientHeight) return;
+      const lienzo = canvas.getBoundingClientRect();
+      limiteSuperiorNDC = 0.84;
+      for (const control of controlesFlotantes) {
+        const rect = control.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom <= lienzo.top || rect.top >= lienzo.bottom
+          || rect.right <= lienzo.left || rect.left >= lienzo.right) continue;
+        const margenSuperior = rect.bottom - lienzo.top + 8;
+        limiteSuperiorNDC = Math.min(limiteSuperiorNDC, 1 - 2 * margenSuperior / lienzo.height);
+      }
       camara.aspect = clientWidth / clientHeight;
       camara.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(clientWidth, clientHeight, false);
       dibujar(paso, tiempo);
     }
-    new ResizeObserver(ajustar).observe(canvas);
+    const observarTamanos = new ResizeObserver(ajustar);
+    observarTamanos.observe(canvas);
+    controlesFlotantes.forEach(control => observarTamanos.observe(control));
 
     canvas.addEventListener('pointerdown', evento => {
       if (!activo || !evento.isPrimary || evento.button !== 0) return;
